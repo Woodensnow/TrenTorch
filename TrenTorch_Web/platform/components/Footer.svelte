@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { resolve } from '$app/paths';
 	import { gateBehindSignIn } from '$processes/auth/gate-behind-sign-in';
 
@@ -20,12 +21,12 @@
 
 <!-- The landing stage replaces this with the big animated dot-wave footer. -->
 <footer class="foot">
-	<span>TrenTorch · free forever · PolyForm Noncommercial 1.0.0</span>
+	<span>{tr('TrenTorch · free forever · PolyForm Noncommercial 1.0.0')}</span>
 	<nav class="foot-links" aria-label="Footer">
 		{#each internal as link (link.label)}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already passed through resolve() above -->
 			<a href={link.href} onclick={(event) => link.gated && gateBehindSignIn(event)}>
-				{link.label}
+				{tr(link.label)}
 			</a>
 		{/each}
 		<!-- eslint-disable svelte/no-navigation-without-resolve -- external URLs, not app routes -->
@@ -35,16 +36,16 @@
 				target={link.href.startsWith('mailto:') ? undefined : '_blank'}
 				rel="noopener noreferrer"
 			>
-				{link.label}
+				{tr(link.label)}
 			</a>
 		{/each}
 		<a href="{GITHUB_URL}/blob/TrenTorch-Dev/CODE_OF_CONDUCT.md" rel="noopener noreferrer">
-			Code of Conduct
+			{tr('Code of Conduct')}
 		</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</nav>
 	<span class="credit">
-		Designed by
+		{tr('Designed by')}
 		<a
 			class="credit-link"
 			href="https://x.com/aadityansha_06"

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, tr } from '$data/i18n/locale.svelte';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
@@ -165,7 +166,8 @@
 		if (diffFilter && code !== diffFilter) return false;
 		if (statusFilter && rowStatus(row.id) !== statusFilter) return false;
 		if (normalizedQuery) {
-			const hay = `${row.title} ${row.year ?? ''} ${subTitle} ${chTitle}`.toLowerCase();
+			const hay =
+				`${tr(row.title)} ${tr(subTitle)} ${tr(chTitle)} ${row.title} ${row.year ?? ''} ${subTitle} ${chTitle}`.toLowerCase();
 			if (!hay.includes(normalizedQuery)) return false;
 		}
 		return true;
@@ -192,7 +194,10 @@
 				const isTheoryOnly = sub.rows.length === 0;
 				const subHasTheory = Boolean(sub.theoryHref) || isTheoryOnly;
 				const queryMatchesSub =
-					!normalizedQuery || `${sub.title} ${ch.title}`.toLowerCase().includes(normalizedQuery);
+					!normalizedQuery ||
+					`${sub.title} ${ch.title} ${tr(sub.title)} ${tr(ch.title)}`
+						.toLowerCase()
+						.includes(normalizedQuery);
 				const showAsTheory =
 					contentFilter === 'theory' &&
 					subHasTheory &&
@@ -410,7 +415,7 @@
 </script>
 
 <main id="main" class="reader cur">
-	<aside class="side mini cur-side" aria-label="Subject and chapters">
+	<aside class="side mini cur-side" aria-label={tr('Subject and chapters')}>
 		<span class="label"><span class="sq" aria-hidden="true"></span>{trackLabel}</span>
 		<div class="navdd" class:open={switcherOpen} bind:this={switcherEl}>
 			<button
@@ -421,7 +426,7 @@
 				onclick={toggleSwitcher}
 			>
 				<span class="k">{switcher.code}</span>
-				<span class="t">{switcher.label}</span>
+				<span class="t">{tr(switcher.label)}</span>
 				<svg viewBox="0 0 16 16" aria-hidden="true">
 					<path
 						d="M4 6l4 4 4-4"
@@ -435,9 +440,9 @@
 			</button>
 			<div class="dd-panel" id="subjList" hidden={!switcherOpen}>
 				<div class="dd-head">
-					<b>{switcher.headTitle}</b>
+					<b>{tr(switcher.headTitle)}</b>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- caller passes resolved href -->
-					<a href={switcher.allHref}>All tracks</a>
+					<a href={switcher.allHref}>{tr('All tracks')}</a>
 				</div>
 				{#each switcher.groups as group, gi (group.title ?? gi)}
 					{#if group.title}
@@ -454,7 +459,7 @@
 									onclick={gateBehindSignIn}
 								>
 									<i>{item.code}</i>
-									<span>{item.label}</span>
+									<span>{tr(item.label)}</span>
 								</a>
 								<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							</li>
@@ -464,7 +469,7 @@
 			</div>
 		</div>
 
-		<nav class="cur-chs" aria-label="Chapters">
+		<nav class="cur-chs" aria-label={tr('Chapters')}>
 			<ol class="cur-nav">
 				{#each chapters as ch (ch.id)}
 					{@const chRows = ch.subsections.flatMap((s) => s.rows)}
@@ -473,7 +478,7 @@
 					<li hidden={!chVis}>
 						<a href="#{ch.id}" class:on={activeChapterId === ch.id}>
 							<i>{ch.num}</i>
-							<span>{ch.title}</span>
+							<span>{tr(ch.title)}</span>
 							<small>
 								{#if chSolved > 0}
 									{chSolved}/{chRows.length}
@@ -508,10 +513,10 @@
 	<article>
 		<header class="cur-head">
 			<span class="label">{headLabel}</span>
-			<h1>{title}</h1>
+			<h1>{tr(title)}</h1>
 			<dl class="cur-stats">
 				<div>
-					<dt>Chapters</dt>
+					<dt>{tr('Chapters')}</dt>
 					<dd>{chapters.length}</dd>
 				</div>
 				<div>
@@ -520,7 +525,7 @@
 				</div>
 				{#if !isPaper}
 					<div>
-						<dt>Solved</dt>
+						<dt>{tr('Solved')}</dt>
 						<dd>{solvedItems.toLocaleString('en-US')}</dd>
 					</div>
 				{/if}
@@ -536,7 +541,7 @@
 					<i><b style="width: {progressPct}%"></b></i>
 					<span>
 						{#each diffMix as item (item.code)}
-							<span class="lv lv-{item.code}">{item.count} {item.label}</span>
+							<span class="lv lv-{item.code}">{item.count} {tr(item.label)}</span>
 						{/each}
 					</span>
 				</div>
@@ -554,13 +559,19 @@
 						stroke-linecap="round"
 					/>
 				</svg>
-				<span class="sr-only">Search this page</span>
+				<span class="sr-only">{tr('Search this page')}</span>
 				<input
 					bind:this={searchEl}
 					bind:value={searchInput}
 					id="cq"
 					type="search"
-					placeholder="Search {isPaper ? 'papers' : 'problems'} on this page"
+					placeholder={locale.zh
+						? isPaper
+							? '搜索本页论文'
+							: '搜索本页题目'
+						: isPaper
+							? 'Search papers on this page'
+							: 'Search problems on this page'}
 					autocomplete="off"
 					spellcheck="false"
 				/>
@@ -568,9 +579,9 @@
 			</label>
 
 			{#if !isPaper && diffMix.length > 0}
-				<div class="seg" role="group" aria-label="Difficulty">
+				<div class="seg" role="group" aria-label={tr('Difficulty')}>
 					<button type="button" aria-pressed={diffFilter === ''} onclick={() => (diffFilter = '')}>
-						All
+						{tr('All')}
 					</button>
 					{#each diffMix as item (item.code)}
 						<button
@@ -578,20 +589,20 @@
 							aria-pressed={diffFilter === item.code}
 							onclick={() => (diffFilter = item.code)}
 						>
-							<i class="lv-{item.code}"></i>{item.label}
+							<i class="lv-{item.code}"></i>{tr(item.label)}
 						</button>
 					{/each}
 				</div>
 			{/if}
 
 			{#if hasTheory}
-				<div class="seg" role="group" aria-label="Content type">
+				<div class="seg" role="group" aria-label={tr('Content type')}>
 					<button
 						type="button"
 						aria-pressed={contentFilter === ''}
 						onclick={() => (contentFilter = '')}
 					>
-						All
+						{tr('All')}
 					</button>
 					<button
 						type="button"
@@ -601,14 +612,14 @@
 							diffFilter = '';
 						}}
 					>
-						Theory
+						{tr('Theory')}
 					</button>
 					<button
 						type="button"
 						aria-pressed={contentFilter === 'problems'}
 						onclick={() => (contentFilter = 'problems')}
 					>
-						Problems
+						{tr('Problems')}
 					</button>
 				</div>
 			{/if}
@@ -629,14 +640,14 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					Filters
+					{tr('Filters')}
 					{#if panelFilterCount > 0}
 						<span class="fcount">{panelFilterCount}</span>
 					{/if}
 				</button>
 				<div class="dd-panel fpanel" id="cfPanel" hidden={!filterPanelOpen}>
 					<div class="fsec">
-						<span class="flab">Status</span>
+						<span class="flab">{tr('Status')}</span>
 						<div class="fchips">
 							{#each [{ value: '', label: 'Any' }, { value: 'todo', label: 'Not started' }, { value: 'attempted', label: 'Attempted' }, { value: 'solved', label: 'Solved' }] as st (st.label)}
 								<button
@@ -645,14 +656,14 @@
 									aria-pressed={statusFilter === st.value}
 									onclick={() => (statusFilter = st.value as typeof statusFilter)}
 								>
-									{st.label}
+									{tr(st.label)}
 								</button>
 							{/each}
 						</div>
 					</div>
 					{#if !isPaper}
 						<div class="fsec">
-							<span class="flab">Content</span>
+							<span class="flab">{tr('Content')}</span>
 							<div class="fchips">
 								{#each [{ value: '', label: 'All' }, ...(hasTheory ? [{ value: 'theory', label: 'Theory' }] : []), { value: 'problems', label: 'Problems only' }] as ct (ct.label)}
 									<button
@@ -664,7 +675,7 @@
 											if (contentFilter === 'theory') diffFilter = '';
 										}}
 									>
-										{ct.label}
+										{tr(ct.label)}
 									</button>
 								{/each}
 							</div>
@@ -679,14 +690,15 @@
 								contentFilter = '';
 							}}
 						>
-							Reset
+							{tr('Reset')}
 						</button>
 						<button
 							type="button"
 							class="btn btn-ink btn-sm"
 							onclick={() => (filterPanelOpen = false)}
 						>
-							Show {visibility.totalShown}
+							{locale.zh ? '显示' : 'Show'}
+							{visibility.totalShown}
 							{visibility.totalShown === 1 ? 'item' : 'items'}
 						</button>
 					</div>
@@ -696,8 +708,10 @@
 
 		{#if hasActiveFilters && !visibility.anyChapterVisible}
 			<p class="cur-empty">
-				Nothing on this page matches.
-				<button type="button" class="btn-txt" onclick={clearAllFilters}>Clear filters</button>
+				{tr('Nothing on this page matches.')}
+				<button type="button" class="btn-txt" onclick={clearAllFilters}>
+					{tr('Clear filters')}
+				</button>
 			</p>
 		{/if}
 
@@ -712,7 +726,7 @@
 			>
 				<header>
 					<span class="num">{ch.num}</span>
-					<h2 id="{ch.id}-h">{ch.title}</h2>
+					<h2 id="{ch.id}-h">{tr(ch.title)}</h2>
 					<span class="cnt">{chRowTotal > 0 ? countUnit(chRowTotal) : 'Theory'}</span>
 				</header>
 				{#if ch.description}
@@ -725,7 +739,7 @@
 					<div class="cur-sub" id={sub.id} hidden={!(subVisState?.visible ?? true)}>
 						<h3>
 							<i>{ch.num}.{subIdx + 1}</i>
-							<span>{sub.title}</span>
+							<span>{tr(sub.title)}</span>
 							{#if sub.theoryHref}
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- caller passes resolved href -->
 								<a class="cur-th" href={sub.theoryHref} onclick={gateBehindSignIn}>
@@ -759,7 +773,7 @@
 															? 'Attempted'
 															: 'Not started'}
 												></span>
-												<span class="t">{row.title}</span>
+												<span class="t">{tr(row.title)}</span>
 												{#if isPaper && row.year}
 													<span class="yr">{row.year}</span>
 												{:else if code}
@@ -778,7 +792,7 @@
 							{/if}
 						{:else}
 							<p class="cur-none">
-								Theory only. Read it, then the problems in the next sections use it.
+								{tr('Theory only. Read it, then the problems in the next sections use it.')}
 							</p>
 						{/if}
 					</div>
@@ -790,7 +804,7 @@
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- caller passes resolved href -->
 			<a class="cur-next" href={nextCard.href} onclick={gateBehindSignIn}>
 				<span class="label">{nextCard.label}</span>
-				<b>{nextCard.title}</b>
+				<b>{tr(nextCard.title)}</b>
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -- static icon -->
 				{@html ARROW_SVG}
 			</a>
@@ -798,13 +812,13 @@
 	</article>
 
 	<aside class="rail cur-rail">
-		<nav class="toc" aria-label="In this chapter">
-			<h4 class="label">In this chapter</h4>
+		<nav class="toc" aria-label={tr('In this chapter')}>
+			<h4 class="label">{tr('In this chapter')}</h4>
 			{#if activeChapter}
 				<ol>
 					{#each activeChapter.subsections as sub (sub.id)}
 						<li>
-							<a href="#{sub.id}" class:on={activeSubId === sub.id}>{sub.title}</a>
+							<a href="#{sub.id}" class:on={activeSubId === sub.id}>{tr(sub.title)}</a>
 						</li>
 					{/each}
 				</ol>

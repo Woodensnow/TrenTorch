@@ -1,3 +1,6 @@
+import LanguageToggle from '../components/LanguageToggle.svelte';
+import { initLocale, locale, tr } from '$data/i18n/locale.svelte';
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aiSystemsParts } from '$data/domains';
@@ -134,5 +137,45 @@ describe('Landing page', () => {
 		expect(signInPrompt.isOpen).toBe(true);
 		expect(takeAfterSignInDestination()).toContain('/ide/');
 		signInPrompt.close();
+	});
+});
+
+describe('Native language switching', () => {
+	it('changes whole phrases before animating and restores English without remounting the diagram', async () => {
+		localStorage.setItem('trentorch.locale', 'en');
+		const stop = initLocale();
+		try {
+			const { container } = render(HomePage, props);
+			render(LanguageToggle);
+			const network = container.querySelector('.hn');
+			expect(network).toBeTruthy();
+			const words = () =>
+				Array.from(container.querySelectorAll('#h1 .it'), (el) =>
+					el.textContent?.replace(/\s/g, '')
+				);
+			expect(words()[0]).toBe('machinelearning');
+			await fireEvent.click(screen.getByRole('button', { name: '切换到简体中文' }));
+			expect(words()).toEqual([
+				'机器学习',
+				'CUDA内核',
+				'模型推理',
+				'Transformer',
+				'系统设计',
+				'GPU编程',
+				'AI智能体'
+			]);
+			expect(container.querySelector('.hn')).toBe(network);
+			expect(document.documentElement.lang).toBe('zh-CN');
+			expect(localStorage.getItem('trentorch.locale')).toBe('zh-CN');
+			expect(tr('Run')).toBe('运行');
+			expect(tr('unknown phrase')).toBe('unknown phrase');
+			await fireEvent.click(screen.getByRole('button', { name: 'Switch to English' }));
+			expect(words()[0]).toBe('machinelearning');
+			expect(document.documentElement.lang).toBe('en');
+		} finally {
+			stop();
+			locale.zh = false;
+			localStorage.removeItem('trentorch.locale');
+		}
 	});
 });

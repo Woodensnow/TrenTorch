@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, tr } from '$data/i18n/locale.svelte';
 	import type { SubmissionResult } from '$data/curriculum/types';
 	import { parseTestFailure } from '$processes/code-execution/parse-test-failure';
 	import { ArrowRight, Check, X } from '@lucide/svelte';
@@ -55,7 +56,7 @@
 	{#if results}
 		<div class="flex h-9 shrink-0 items-center justify-between border-b border-border px-4 text-xs">
 			<span class="text-muted-foreground">
-				{results.isSample ? 'Sample run' : 'Full test suite'}
+				{results.isSample ? tr('Sample run') : tr('Full test suite')}
 			</span>
 			<span class="tabular-nums">
 				<span class={results.allPassed ? 'text-(--ide-ok)' : 'text-(--ide-bad)'}>
@@ -74,14 +75,15 @@
 					<Check class="mt-0.5 size-5 shrink-0 text-(--ide-ok)" />
 					<div class="min-w-0 flex-1">
 						<h3 class="text-base font-medium text-(--ide-ok)">
-							{results.isSample ? 'Sample checks passed' : 'All tests passed'}
+							{results.isSample ? tr('Sample checks passed') : tr('All tests passed')}
 						</h3>
 						<p class="mt-0.5 text-xs text-muted-foreground">
 							{#if results.isSample}
-								This ran the first {results.totalTests} check{results.totalTests === 1 ? '' : 's'}.
+								{#if locale.zh}本次仅运行前 {results.totalTests} 个样例。{:else}This ran the first {results.totalTests}
+									check{results.totalTests === 1 ? '' : 's'}.{/if}
 								Submit runs the full hidden suite and marks the question solved.
 							{:else}
-								Your code passes every check.{#if skippedCount > 0}
+								{tr('Your code passes every check.')}{#if skippedCount > 0}
 									{skippedCount} check{skippedCount === 1 ? ' was' : 's were'} skipped because this language
 									could not run {skippedCount === 1 ? 'it' : 'them'}.{/if}
 							{/if}
@@ -90,7 +92,7 @@
 					{#if !results.isSample && nextHref}
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- nextHref comes from resolve() in the page -->
 						<a href={nextHref} class="next-link">
-							Next question
+							{tr('Next question')}
 							<ArrowRight class="size-3.5" />
 						</a>
 					{/if}
@@ -102,7 +104,7 @@
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- static SVG from our own library -->
 						<div class="w-16 shrink-0">{@html lib['summit']?.() ?? ''}</div>
 						<p class="text-xs text-muted-foreground">
-							Every solved problem is another ridge behind you. Keep the streak alive.
+							{tr('Every solved problem is another ridge behind you. Keep the streak alive.')}
 						</p>
 					</div>
 				{/if}
@@ -110,18 +112,18 @@
 				<div class="mb-4 flex items-start gap-3">
 					<X class="mt-0.5 size-5 shrink-0 text-(--ide-bad)" />
 					<div class="min-w-0">
-						<h3 class="text-base font-medium text-(--ide-bad)">Your code did not run</h3>
+						<h3 class="text-base font-medium text-(--ide-bad)">{tr('Your code did not run')}</h3>
 						<p class="mt-0.5 text-xs text-muted-foreground">
-							No tests ran. Fix this before submitting.
+							{tr('No tests ran. Fix this before submitting.')}
 						</p>
 						<pre class="detail-pre mt-3">{results.error}</pre>
 					</div>
 				</div>
 			{:else if results.totalTests === 0}
 				<div class="mb-4">
-					<h3 class="text-base font-medium">No tests ran</h3>
+					<h3 class="text-base font-medium">{tr('No tests ran')}</h3>
 					<p class="mt-0.5 text-xs text-muted-foreground">
-						The test runner did not find any checks for this question.
+						{tr('The test runner did not find any checks for this question.')}
 					</p>
 				</div>
 			{:else}
@@ -131,14 +133,16 @@
 						<h3 class="text-base font-medium text-(--ide-bad)">
 							{results.failedTests} of {results.totalTests} failed
 						</h3>
-						<p class="mt-0.5 text-xs text-muted-foreground">Pick a check below to see why.</p>
+						<p class="mt-0.5 text-xs text-muted-foreground">
+							{tr('Pick a check below to see why.')}
+						</p>
 					</div>
 				</div>
 			{/if}
 
 			{#if ratingFeedback}
 				<p role="status" class="mb-4 border-l-2 border-border pl-3 text-xs text-muted-foreground">
-					<span class="text-foreground">Today's POTD rating.</span>
+					<span class="text-foreground">{tr("Today's POTD rating.")}</span>
 					{ratingFeedback.message}
 				</p>
 			{/if}
@@ -193,18 +197,18 @@
 							{#if failure.trace}
 								<details class="mt-3">
 									<summary class="cursor-pointer text-xs text-muted-foreground">
-										Full traceback
+										{tr('Full traceback')}
 									</summary>
 									<pre class="detail-pre mt-2">{failure.trace}</pre>
 								</details>
 							{/if}
 						{:else if selected.skipped}
-							<p class="mt-2 text-xs text-muted-foreground">{selected.error ?? 'Skipped.'}</p>
+							<p class="mt-2 text-xs text-muted-foreground">{selected.error ?? tr('Skipped.')}</p>
 						{:else if selected.passed}
-							<p class="mt-2 text-xs text-muted-foreground">Passed.</p>
+							<p class="mt-2 text-xs text-muted-foreground">{tr('Passed.')}</p>
 						{/if}
 						{#if selected.stdout}
-							<h5 class="mt-3 text-xs font-medium text-muted-foreground">Output</h5>
+							<h5 class="mt-3 text-xs font-medium text-muted-foreground">{tr('Output')}</h5>
 							<pre class="detail-pre mt-1">{selected.stdout.trim()}</pre>
 						{/if}
 					</div>
@@ -214,9 +218,9 @@
 			<div
 				class="flex h-full flex-col items-center justify-center px-6 text-center text-muted-foreground"
 			>
-				<p class="font-medium text-foreground">No results yet</p>
+				<p class="font-medium text-foreground">{tr('No results yet')}</p>
 				<p class="mt-1 text-xs">
-					Run your code to check it against the examples, or submit to run every test.
+					{tr('Run your code to check it against the examples, or submit to run every test.')}
 				</p>
 			</div>
 		{/if}

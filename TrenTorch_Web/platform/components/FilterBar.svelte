@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import {
 		Building2,
 		Check,
@@ -220,7 +221,7 @@
 			onfocus={() => (searchFocused = true)}
 			onblur={() => (searchFocused = false)}
 			type="search"
-			{placeholder}
+			placeholder={tr(placeholder)}
 		/>
 		{#if !query && !searchFocused}
 			<kbd class="search-key" aria-hidden="true">/</kbd>
@@ -243,7 +244,7 @@
 			}}
 		>
 			<SlidersHorizontal class="size-4" aria-hidden="true" />
-			<span>Filters</span>
+			<span>{tr('Filters')}</span>
 			{#if applied.length}
 				<span class="trigger-count" aria-label="{applied.length} active">{applied.length}</span>
 			{/if}
@@ -254,10 +255,10 @@
 				type="button"
 				class="scrim"
 				tabindex="-1"
-				aria-label="Close filters"
+				aria-label={tr('Close filters')}
 				onclick={() => close()}
 			></button>
-			<div role="dialog" aria-label="Filters" class="popover">
+			<div role="dialog" aria-label={tr('Filters')} class="popover">
 				<div class="pop-head">
 					<span class="pop-title">filters</span>
 					<span class="pop-meta">
@@ -272,7 +273,7 @@
 					<button
 						type="button"
 						class="pop-x"
-						aria-label="Close filters"
+						aria-label={tr('Close filters')}
 						onclick={() => close(true)}
 					>
 						<X class="size-4" aria-hidden="true" />
@@ -282,7 +283,7 @@
 				<div class="pop-body">
 					{#if views.length}
 						<section aria-labelledby="f-view">
-							<h3 id="f-view" class="label">Show</h3>
+							<h3 id="f-view" class="label">{tr('Show')}</h3>
 							<div class="chips">
 								{#each views as v (v.value)}
 									<button
@@ -291,7 +292,7 @@
 										aria-pressed={view === v.value}
 										onclick={() => (view = view === v.value ? '' : v.value)}
 									>
-										{v.label}
+										{tr(v.label)}
 									</button>
 								{/each}
 							</div>
@@ -300,7 +301,7 @@
 
 					{#if modules.length}
 						<section aria-labelledby="f-module">
-							<h3 id="f-module" class="label">Module</h3>
+							<h3 id="f-module" class="label">{tr('Module')}</h3>
 							<div class="chips">
 								{#each modules as m (m.id)}
 									{@const Icon = getPartIcon(m.learningPartId)}
@@ -311,7 +312,7 @@
 										onclick={() => (moduleId = moduleId === m.id ? '' : m.id)}
 									>
 										<Icon class="size-3.5" aria-hidden="true" />
-										{m.title}
+										{tr(m.title)}
 									</button>
 								{/each}
 							</div>
@@ -321,7 +322,7 @@
 					<div class="rows">
 						{#if difficulties.length}
 							<section aria-labelledby="f-difficulty">
-								<h3 id="f-difficulty" class="label">Difficulty</h3>
+								<h3 id="f-difficulty" class="label">{tr('Difficulty')}</h3>
 								<div class="chips">
 									{#each difficulties as d (d)}
 										<button
@@ -331,7 +332,7 @@
 											onclick={() => (difficulty = difficulty === d ? '' : d)}
 										>
 											<span class="level-dot" aria-hidden="true"></span>
-											{d}
+											{tr(d)}
 										</button>
 									{/each}
 								</div>
@@ -339,7 +340,7 @@
 						{/if}
 
 						<section aria-labelledby="f-status">
-							<h3 id="f-status" class="label">Status</h3>
+							<h3 id="f-status" class="label">{tr('Status')}</h3>
 							<div class="chips">
 								{#each statuses.filter((s) => s.value !== 'all') as s (s.value)}
 									<button
@@ -355,7 +356,7 @@
 										{:else}
 											<Circle class="size-3.5 text-muted-foreground" aria-hidden="true" />
 										{/if}
-										{s.label}
+										{tr(s.label)}
 									</button>
 								{/each}
 							</div>
@@ -366,15 +367,15 @@
 						<section aria-labelledby="f-topic">
 							<div class="label-row">
 								<h3 id="f-topic" class="label">
-									Topic <span class="label-n">{topics.length}</span>
+									{tr('Topic')} <span class="label-n">{topics.length}</span>
 								</h3>
 								<label class="mini">
 									<Search class="mini-icon" aria-hidden="true" />
 									<input
 										bind:value={topicSearch}
 										type="search"
-										placeholder="Find a topic..."
-										aria-label="Find a topic"
+										placeholder={tr('Find a topic...')}
+										aria-label={tr('Find a topic')}
 									/>
 								</label>
 							</div>
@@ -386,7 +387,7 @@
 										aria-pressed={topic === t.value}
 										onclick={() => (topic = topic === t.value ? '' : t.value)}
 									>
-										{t.label}
+										{tr(t.label)}
 										<span class="chip-n">{t.count}</span>
 									</button>
 								{:else}
@@ -400,15 +401,15 @@
 						<section aria-labelledby="f-company">
 							<div class="label-row">
 								<h3 id="f-company" class="label">
-									Company <span class="label-n">{companies.length}</span>
+									{tr('Company')} <span class="label-n">{companies.length}</span>
 								</h3>
 								<label class="mini">
 									<Search class="mini-icon" aria-hidden="true" />
 									<input
 										bind:value={companySearch}
 										type="search"
-										placeholder="Find a company..."
-										aria-label="Find a company"
+										placeholder={tr('Find a company...')}
+										aria-label={tr('Find a company')}
 									/>
 								</label>
 							</div>
@@ -446,8 +447,8 @@
 									<span></span>
 								</span>
 								<span class="switch-text">
-									Company Case Studies
-									<small>Questions written around a company</small>
+									{tr('Company Case Studies')}
+									<small>{tr('Questions written around a company')}</small>
 								</span>
 							</button>
 						{/if}
@@ -461,14 +462,15 @@
 							>
 								<span class="switch {pastPotd ? 'on' : ''}" aria-hidden="true"><span></span></span>
 								<span class="switch-text">
-									Past Problem of the Day
-									<small>Featured on an earlier day</small>
+									{tr('Past Problem of the Day')}
+									<small>{tr('Featured on an earlier day')}</small>
 								</span>
 							</button>
 						{/if}
 					</div>
 					<button type="button" class="show press" onclick={() => close(true)}>
-						Show {resultCount}
+						{tr('Show')}
+						{resultCount}
 						{resultCount === 1 ? noun : `${noun}s`}
 					</button>
 				</div>
@@ -478,7 +480,7 @@
 </div>
 
 {#if applied.length}
-	<div class="applied" role="group" aria-label="Active filters">
+	<div class="applied" role="group" aria-label={tr('Active filters')}>
 		{#each applied as facet (facet.key)}
 			<button
 				type="button"
@@ -491,7 +493,7 @@
 				<X class="size-3" aria-hidden="true" />
 			</button>
 		{/each}
-		<button type="button" class="applied-clear" onclick={reset}>Clear all</button>
+		<button type="button" class="applied-clear" onclick={reset}>{tr('Clear all')}</button>
 	</div>
 {/if}
 

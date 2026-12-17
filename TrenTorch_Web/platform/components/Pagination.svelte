@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 
 	let {
@@ -17,14 +18,14 @@
 {#if totalPages > 1}
 	<nav
 		class="flex items-center justify-center gap-1 font-mono text-xs"
-		aria-label="Questions page navigation"
+		aria-label={tr('Questions page navigation')}
 	>
 		<button
 			type="button"
 			disabled={currentPage <= 1}
 			onclick={() => onPageChange(currentPage - 1)}
 			class="flex items-center rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
-			aria-label="Previous page"
+			aria-label={tr('Previous page')}
 		>
 			<ChevronLeft class="size-4" />
 		</button>
@@ -48,7 +49,7 @@
 			disabled={currentPage >= totalPages}
 			onclick={() => onPageChange(currentPage + 1)}
 			class="flex items-center rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
-			aria-label="Next page"
+			aria-label={tr('Next page')}
 		>
 			<ChevronRight class="size-4" />
 		</button>

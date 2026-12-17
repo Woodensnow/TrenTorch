@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
 	import ProfileSidebar from '$components/ProfileSidebar.svelte';
@@ -121,11 +122,11 @@
 	<div class="min-w-0 flex-1 space-y-6">
 		<header class="cur-head mb-2">
 			<span class="label">
-				<span class="sq" aria-hidden="true"></span>Problem of the Day
+				<span class="sq" aria-hidden="true"></span>{tr('Problem of the Day')}
 			</span>
-			<h1>One problem, Every day!</h1>
+			<h1>{tr('One problem, Every day!')}</h1>
 			<p class="mt-2 max-w-xl text-base text-[var(--ink-2)]">
-				Solve today's to earn rating. Earlier ones wait below.
+				{tr("Solve today's to earn rating. Earlier ones wait below.")}
 			</p>
 		</header>
 
@@ -151,9 +152,9 @@
 		{#if filteredCurriculum.length === 0}
 			<p class="py-12 text-center text-sm text-muted-foreground">
 				{#if pastPotdCurriculum.length === 0}
-					No past Problems of the Day yet, check back soon.
+					{tr('No past Problems of the Day yet, check back soon.')}
 				{:else}
-					No problems match {searchQuery ? `"${searchQuery}"` : 'these filters'}.
+					{tr('No problems match')} {searchQuery ? `"${searchQuery}"` : 'these filters'}.
 				{/if}
 			</p>
 		{:else}

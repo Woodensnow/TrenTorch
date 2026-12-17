@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { Check, LogOut, Share2 } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import * as Avatar from '$components/ui/avatar';
@@ -113,10 +114,10 @@
 			<Button variant="outline" size="sm" class="rounded-xl!" onclick={copyShareLink}>
 				{#if copyState === 'copied'}
 					<Check class="size-3.5" />
-					Link copied
+					{tr('Link copied')}
 				{:else}
 					<Share2 class="size-3.5" />
-					Share profile
+					{tr('Share profile')}
 				{/if}
 			</Button>
 			{#if copyState === 'failed'}
@@ -126,9 +127,9 @@
 			{/if}
 		{:else if own && profile?.username}
 			<p class="text-xs text-muted-foreground">
-				<a class="underline underline-offset-2" href={resolve('/account')}
-					>Make your profile public</a
-				>
+				<a class="underline underline-offset-2" href={resolve('/account')}>
+					{tr('Make your profile public')}
+				</a>
 				to get a shareable link.
 			</p>
 		{/if}
@@ -143,7 +144,7 @@
 						rel="noopener noreferrer"
 						class="h-6 border-border px-3 font-mono"
 					>
-						{link.label}
+						{tr(link.label)}
 					</Badge>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/each}
@@ -151,9 +152,9 @@
 		{/if}
 	{:else}
 		<div>
-			<p class="font-mono text-lg font-semibold">Your account</p>
+			<p class="font-mono text-lg font-semibold">{tr('Your account')}</p>
 			<p class="mt-1 text-sm text-muted-foreground">
-				Sign in to save your progress, earn a POTD rating and set up your profile.
+				{tr('Sign in to save your progress, earn a POTD rating and set up your profile.')}
 			</p>
 		</div>
 	{/if}
@@ -161,17 +162,17 @@
 	<Separator />
 	<div class="space-y-2">
 		<div class="mb-2 flex items-baseline justify-between">
-			<p class="text-xs text-muted-foreground">Curriculum solved</p>
+			<p class="text-xs text-muted-foreground">{tr('Curriculum solved')}</p>
 			<p class="font-mono text-sm font-semibold tabular-nums">{solvedCount} of {total}</p>
 		</div>
-		<Progress value={percent} class="h-2" aria-label="Curriculum solved" />
+		<Progress value={percent} class="h-2" aria-label={tr('Curriculum solved')} />
 		<p class="mt-2 text-xs text-muted-foreground">
 			{#if viewed}
-				Solved questions on TrenTorch.
+				{tr('Solved questions on TrenTorch.')}
 			{:else if signedIn}
-				Progress and code sync across your devices.
+				{tr('Progress and code sync across your devices.')}
 			{:else}
-				Sign in to sync progress and code across devices.
+				{tr('Sign in to sync progress and code across devices.')}
 			{/if}
 		</p>
 	</div>
@@ -180,11 +181,11 @@
 		{#if rating !== null}
 			<Separator />
 			<div class="space-y-2">
-				<p class="text-xs font-medium text-muted-foreground">POTD rating</p>
+				<p class="text-xs font-medium text-muted-foreground">{tr('POTD rating')}</p>
 				<RatingBadge rating={rating ?? 400} />
 				{#if !viewed}
 					<p class="text-xs text-muted-foreground">
-						Solving or failing the Problem of the Day moves this, nothing else does.
+						{tr('Solving or failing the Problem of the Day moves this, nothing else does.')}
 					</p>
 				{/if}
 			</div>
@@ -193,17 +194,17 @@
 			<Separator />
 			<div class="space-y-2">
 				<p class="mb-2 truncate text-sm text-muted-foreground">
-					Signed in as <span class="font-medium text-foreground">{session.user.email}</span>
+					{tr('Signed in as')} <span class="font-medium text-foreground">{session.user.email}</span>
 				</p>
 				<Button variant="outline" size="sm" class="rounded-xl!" onclick={signOut}>
 					<LogOut class="size-3.5" />
-					Sign out
+					{tr('Sign out')}
 				</Button>
 			</div>
 		{/if}
 	{:else}
 		<Button size="sm" class="w-full rounded-xl!" onclick={() => signInPrompt.open()}>
-			Sign in / Sign up
+			{tr('Sign in / Sign up')}
 		</Button>
 	{/if}
 </div>

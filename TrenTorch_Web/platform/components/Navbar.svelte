@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LanguageToggle from '$components/LanguageToggle.svelte';
+	import { tr } from '$data/i18n/locale.svelte';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -112,23 +114,23 @@
 </script>
 
 <header class="bar" class:scrolled style:--scroll={progress}>
-	<a class="brand" href={resolve('/')} aria-label="TrenTorch home"><Logo /></a>
+	<a class="brand" href={resolve('/')} aria-label={tr('TrenTorch home')}><Logo /></a>
 	{#if crumbs}
 		<div class="crumbs">{@render crumbs()}</div>
 	{:else if defaultCrumbs}
-		<div class="crumbs" aria-label="Breadcrumb">
+		<div class="crumbs" aria-label={tr('Breadcrumb')}>
 			{#each defaultCrumbs as item, idx (item.label + idx)}
 				{#if idx > 0}<i aria-hidden="true"></i>{/if}
 				{#if item.href}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already resolved -->
-					<a href={item.href}>{item.label}</a>
+					<a href={item.href}>{tr(item.label)}</a>
 				{:else}
-					<span>{item.label}</span>
+					<span>{tr(item.label)}</span>
 				{/if}
 			{/each}
 		</div>
 	{/if}
-	<nav aria-label="Primary">
+	<nav aria-label={tr('Primary')}>
 		{#each links as link (link.href)}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- already passed through resolve() above -->
 			<a
@@ -136,10 +138,11 @@
 				aria-current={isCurrent(link.prefix) ? 'page' : undefined}
 				onclick={(event) => link.gated && gateBehindSignIn(event)}
 			>
-				{link.label}
+				{tr(link.label)}
 			</a>
 		{/each}
 	</nav>
+	<div class="hidden min-[1061px]:flex"><LanguageToggle /></div>
 	<ModeToggle />
 	<a
 		class="gh"
@@ -169,7 +172,7 @@
 		class="nav-menu-btn"
 		aria-expanded={menuOpen}
 		aria-controls="mobile-nav-drawer"
-		aria-label="Toggle navigation menu"
+		aria-label={tr('Toggle navigation menu')}
 		onclick={() => (menuOpen = !menuOpen)}
 	>
 		<svg viewBox="0 0 16 16" aria-hidden="true">
@@ -188,7 +191,7 @@
 </header>
 
 {#if menuOpen}
-	<nav id="mobile-nav-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+	<nav id="mobile-nav-drawer" class="mobile-drawer" aria-label={tr('Mobile navigation')}>
 		{#each links as link (link.href)}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
 			<a
@@ -196,8 +199,9 @@
 				aria-current={isCurrent(link.prefix) ? 'page' : undefined}
 				onclick={(event) => link.gated && gateBehindSignIn(event)}
 			>
-				{link.label}
+				{tr(link.label)}
 			</a>
 		{/each}
+		<LanguageToggle />
 	</nav>
 {/if}

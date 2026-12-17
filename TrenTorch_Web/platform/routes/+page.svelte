@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, tr } from '$data/i18n/locale.svelte';
 	import { browser } from '$app/env';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
@@ -21,6 +22,24 @@
 	const GITHUB_URL = 'https://github.com/TrenTorch/TrenTorch';
 
 	const faq = $derived(landingFaq(data.allProblemsTotal));
+	const answers = $derived<Record<string, string>>({
+		'What is TrenTorch?':
+			'TrenTorch 是一个免费开源的机器学习练习平台，涵盖深度学习、推理、CUDA、数据结构与算法。每章从原理讲起，你可以直接在浏览器里编写代码并运行隐藏测试。',
+		'Who is it for?':
+			'适合想提升工程能力的学生和从业者。你将亲手实现注意力机制、优化器、KV 缓存和 CUDA 内核。',
+		'Is TrenTorch really free?':
+			'是的。无需付费订阅，项目源码在 GitHub 公开，采用 PolyForm Noncommercial 许可证。',
+		'Is there a LeetCode or Codeforces for machine learning?':
+			'有。TrenTorch 提供有评分的编程题、每日一题，以及机器学习、深度学习、推理、CUDA 和算法课程。',
+		'Do I need a GPU or any installs?':
+			'不需要。Python 在浏览器内运行，CUDA C++ 使用虚拟 NVIDIA A100，无需本地显卡。',
+		'What can I learn on TrenTorch?':
+			'从 Python 和数学到机器学习、视觉、语言模型、强化学习、智能体和分布式系统，还包括推理、GPU 编程、算法和论文研读，共 ' +
+			data.allProblemsTotal.toLocaleString('zh-CN') +
+			' 道练习。',
+		'How is my work checked and saved?':
+			'每道题都在浏览器中测试。免费账户可跨设备保存进度、代码和每日一题评分。'
+	});
 
 	// Fresh-visit loader & scroll reveals: skip in reduced motion, automated tests, and intra-site arrivals.
 	let introActive = $state(false);
@@ -1028,7 +1047,7 @@
 				<img class="ld-torch" src="/logo-mark.png" alt="" width="64" height="100" />
 				{@html dotMarkSvg}
 				<div class="ld-meta">
-					<span>The engineering of intelligence</span><b>{loaderNum}</b>
+					<span>{tr('The engineering of intelligence')}</span><b>{loaderNum}</b>
 				</div>
 			</div>
 		</div>
@@ -1047,11 +1066,13 @@
 				>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					<span class="sr-tag">
-						<i></i><span class="sr-title">{todaysPotd.question.title}</span>
+						<i></i><span class="sr-title">{tr(todaysPotd.question.title)}</span>
 					</span>
-					<span class="sr-clock" aria-label="Time left today">{countdown.time || '--:--:--'}</span>
+					<span class="sr-clock" aria-label={tr('Time left today')}>
+						{countdown.time || '--:--:--'}
+					</span>
 					<span class="sr-go">
-						Try now<svg viewBox="0 0 16 16" aria-hidden="true">
+						{tr('Try now')}<svg viewBox="0 0 16 16" aria-hidden="true">
 							<path
 								d="M3 8h10M9 4l4 4-4 4"
 								fill="none"
@@ -1070,10 +1091,14 @@
 					title="Today's Problem of the Day"
 					onclick={gateBehindSignIn}
 				>
-					<span class="sr-tag"><i></i><span class="sr-title">Problem of the Day</span></span>
-					<span class="sr-clock" aria-label="Time left today">{countdown.time || '--:--:--'}</span>
+					<span class="sr-tag">
+						<i></i><span class="sr-title">{tr('Problem of the Day')}</span>
+					</span>
+					<span class="sr-clock" aria-label={tr('Time left today')}>
+						{countdown.time || '--:--:--'}
+					</span>
 					<span class="sr-go">
-						Try now<svg viewBox="0 0 16 16" aria-hidden="true">
+						{tr('Try now')}<svg viewBox="0 0 16 16" aria-hidden="true">
 							<path
 								d="M3 8h10M9 4l4 4-4 4"
 								fill="none"
@@ -1095,10 +1120,13 @@
 			<div class="wrap g12">
 				<div class="hero-copy">
 					<div class="label" style="--i:0">
-						<span class="sq" aria-hidden="true"></span>The engineering of intelligence <b>/ 001</b>
+						<span class="sq" aria-hidden="true"></span>{tr('The engineering of intelligence')}
+						<b>/ 001</b>
 					</div>
-					<h1 id="h1" aria-label="Learn machine learning by building it.">
-						<span class="w" style="--i:1" aria-hidden="true">Learn</span>
+					<h1 translate="no" id="h1" aria-label={tr('Learn machine learning by building it.')}>
+						<span class="w" style="--i:1" aria-hidden="true">
+							{locale.zh ? '动手实现' : 'Learn'}
+						</span>
 						<span class="w hrot" style="--i:2" aria-hidden="true">
 							{#each SUBJ as phrase, idx (phrase)}
 								<span
@@ -1107,7 +1135,7 @@
 									class:out={idx === prevSubjIdx}
 									aria-hidden={idx !== subjIdx}
 								>
-									{#each splitSubjectWords(phrase) as wd, wi (wd.word + wi)}
+									{#each splitSubjectWords(tr(phrase)) as wd, wi (wd.word + wi)}
 										{wi > 0 ? ' ' : ''}<span class="wd">
 											{#each wd.chars as c (c.ci)}<span class="ch" style={`--ci:${c.ci}`}>
 													{c.ch}
@@ -1117,22 +1145,28 @@
 								</span>
 							{/each}
 						</span>
-						<span class="w" style="--i:4" aria-hidden="true">by</span>
-						<span class="w" style="--i:5" aria-hidden="true">building</span>
-						<span class="w" style="--i:6" aria-hidden="true">it<span class="stop">.</span></span>
+						<span class="w" style="--i:4" aria-hidden="true">
+							{locale.zh ? '从' : 'by'}
+						</span>{locale.zh ? '' : ' '}<span class="w" style="--i:5" aria-hidden="true">
+							{locale.zh ? '零' : 'building'}
+						</span>{locale.zh ? '' : ' '}<span class="w" style="--i:6" aria-hidden="true">
+							{locale.zh ? '开始' : 'it'}<span class="stop">.</span>
+						</span>
 					</h1>
 					<p class="lede" style="--i:7">
-						The open-source platform to become the top 1% of engineers. Learn ML, inference, CUDA
-						kernels, and DSA from scratch — free, no paywalls.
+						{tr(
+							'The open-source platform to become the top 1% of engineers. Learn ML, inference, CUDA kernels, and DSA from scratch — free, no paywalls.'
+						)}
 					</p>
 					<div class="stats" style="--i:8">
-						<div><b>Stay ahead</b><span>of the top 1% of engineers</span></div>
-						<div><b>Go deeper</b><span>from the math to the kernel</span></div>
-						<div><b>Pay nothing</b><span>free and open source, forever</span></div>
+						<div><b>{tr('Stay ahead')}</b><span>{tr('of the top 1% of engineers')}</span></div>
+						<div><b>{tr('Go deeper')}</b><span>{tr('from the math to the kernel')}</span></div>
+						<div><b>{tr('Pay nothing')}</b><span>{tr('free and open source, forever')}</span></div>
 					</div>
 					<div class="ctas" style="--i:9">
 						<a class="btn btn-ink" href={resolve('/problemset')} onclick={gateBehindSignIn}>
-							Explore TrenTorch <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Explore TrenTorch')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -1143,7 +1177,7 @@
 								/>
 							</svg>
 						</a>
-						<a class="tlink" href={resolve('/modules')}>Browse curriculum</a>
+						<a class="tlink" href={resolve('/modules')}>{tr('Browse curriculum')}</a>
 					</div>
 				</div>
 				<div class="hero-plate" id="heroPlate" style="--i:4">
@@ -1157,11 +1191,11 @@
 		<section class="trust" id="trust" aria-labelledby="h2trust">
 			<div class="wrap trust-hero" data-r>
 				<div class="label">
-					<span class="sq" aria-hidden="true"></span>A community learning in public
+					<span class="sq" aria-hidden="true"></span>{tr('A community learning in public')}
 				</div>
 				<h2 id="h2trust">
 					<b class="big" bind:this={trustNumEl}>{learnerCount.toLocaleString('en-US')}+</b>
-					<span class="big-sub">builders, already learning by building.</span>
+					<span class="big-sub">{tr('builders, already learning by building.')}</span>
 				</h2>
 				<div class="trust-pills">
 					<a class="trust-gh" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
@@ -1171,7 +1205,8 @@
 								d="M8 .75l2.2 4.6 5.05.66-3.7 3.5.94 5L8 12.1l-4.5 2.4.95-5L.75 6l5.05-.66z"
 							/>
 						</svg>
-						<b>{formatStars(githubStars.count)}</b> stars on GitHub, all of it open source
+						<b>{formatStars(githubStars.count)}</b>
+						{tr('stars on GitHub, all of it open source')}
 					</a>
 					<a
 						class="trust-gh"
@@ -1182,14 +1217,14 @@
 						<svg viewBox="0 0 16 16" aria-hidden="true">
 							<path fill="currentColor" d="M8 1.5l7 12.5H1z" />
 						</svg>
-						Selected for the <b>Vercel OSS Program</b>
+						{tr('Selected for the')} <b>Vercel OSS Program</b>
 					</a>
 				</div>
 			</div>
 
 			<div class="wrap trust-top narrow">
-				<div class="label">Signing up from</div>
-				<div class="r"><span>Signup email domains. Not endorsements.</span></div>
+				<div class="label">{tr('Signing up from')}</div>
+				<div class="r"><span>{tr('Signup email domains. Not endorsements.')}</span></div>
 			</div>
 
 			<div class="marq wrap">
@@ -1228,8 +1263,8 @@
 			</div>
 
 			<div class="wrap q-head" data-r>
-				<div class="label"><span class="sq" aria-hidden="true"></span>In their words</div>
-				<h3>What engineers say after learning with it.</h3>
+				<div class="label"><span class="sq" aria-hidden="true"></span>{tr('In their words')}</div>
+				<h3>{tr('What engineers say after learning with it.')}</h3>
 			</div>
 
 			<div class="quotes q-bleed" aria-label="What learners say" bind:this={quotesEl}>
@@ -1426,8 +1461,9 @@
 						<div class="sec-head">
 							<div class="label"><b>01</b> — Curriculum</div>
 							<h2 id="h2curr" class="rot-h">
-								Build the instincts of <span class="rot" class:swap={rotSwapping} aria-live="off">
-									<span class="rot-a">{currentRot.a}</span>
+								{tr('Build the instincts of')}
+								<span class="rot" class:swap={rotSwapping} aria-live="off">
+									<span class="rot-a">{locale.zh ? '' : currentRot.a}</span>
 									<span class="rot-co">
 										{@html brandLogoSvg(currentRot.k)}
 										<span
@@ -1439,18 +1475,19 @@
 											{currentRot.n}
 										</span>
 									</span>
-									<span class="rot-r">{currentRot.r}</span>
+									<span class="rot-r">{tr(currentRot.r)}</span>
 								</span>.
 							</h2>
-							<p class="serif-line">Not by watching. By writing every line yourself.</p>
+							<p class="serif-line">{tr('Not by watching. By writing every line yourself.')}</p>
 						</div>
 						<div class="side tiers">
-							<span><i></i>Foundations</span><span><i></i>Core</span><span>
-								<i></i>Frontier
-							</span><span><i></i>Systems</span>
+							<span><i></i>{tr('Foundations')}</span><span><i></i>{tr('Core')}</span><span>
+								<i></i>{tr('Frontier')}
+							</span><span><i></i>{tr('Systems')}</span>
 							<p>
-								From tensors to training runs to serving at scale. Read the idea, then write it
-								until it runs.
+								{tr(
+									'From tensors to training runs to serving at scale. Read the idea, then write it until it runs.'
+								)}
 							</p>
 						</div>
 					</div>
@@ -1461,17 +1498,17 @@
 							<a class="mod" href={card.href} onclick={gateBehindSignIn}>
 								<div class="mod-top">
 									<b>{card.num}</b>
-									<span class={`tier ${card.tierClass}`}>{card.tier}</span>
+									<span class={`tier ${card.tierClass}`}>{tr(card.tier)}</span>
 								</div>
 								{@html card.glyph}
-								<h3>{card.title}</h3>
+								<h3>{tr(card.title)}</h3>
 								<ol>
 									{#each card.tracks as tName (tName)}
-										<li>{tName}</li>
+										<li>{tr(tName)}</li>
 									{/each}
 								</ol>
 								<div class="go">
-									<span>{card.cta}</span>
+									<span>{tr(card.cta)}</span>
 									<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 										<path
 											d="M2 8h11M9 4l4 4-4 4"
@@ -1487,18 +1524,18 @@
 						{/each}
 
 						<a class="mod also" href={resolve('/problemset')} onclick={gateBehindSignIn}>
-							<div class="mod-top"><span>Also on TrenTorch</span></div>
-							<h3>Practice beyond the modules.</h3>
+							<div class="mod-top"><span>{tr('Also on TrenTorch')}</span></div>
+							<h3>{tr('Practice beyond the modules.')}</h3>
 							<ol>
-								<li>The problemset <b>{data.problemsetTotal}</b></li>
-								<li>CUDA from first principles <b>{data.cuda.problems}</b></li>
-								<li>Inference engineering <b>track</b></li>
-								<li>Landmark papers <b>annotated</b></li>
-								<li>DSA sheet <b>{data.dsaTotal}</b></li>
-								<li>Problem of the Day <b>daily</b></li>
+								<li>{tr('The problemset')} <b>{data.problemsetTotal}</b></li>
+								<li>{tr('CUDA from first principles')} <b>{data.cuda.problems}</b></li>
+								<li>{tr('Inference engineering')} <b>{tr('track')}</b></li>
+								<li>{tr('Landmark papers')} <b>{tr('annotated')}</b></li>
+								<li>{tr('DSA sheet')} <b>{data.dsaTotal}</b></li>
+								<li>{tr('Problem of the Day')} <b>{tr('daily')}</b></li>
 							</ol>
 							<div class="go">
-								<span>Explore TrenTorch</span>
+								<span>{tr('Explore TrenTorch')}</span>
 								<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 									<path
 										d="M2 8h11M9 4l4 4-4 4"
@@ -1529,10 +1566,11 @@
 			>
 				<div class="sec-head" data-r>
 					<div class="label"><b>02</b> — Applied machine learning</div>
-					<h2 id="h2cases">Problems lifted from production.</h2>
+					<h2 id="h2cases">{tr('Problems lifted from production.')}</h2>
 					<p class="copy">
-						What ranking, search and mobility teams actually ship, cut down to one function you can
-						finish tonight.
+						{tr(
+							'What ranking, search and mobility teams actually ship, cut down to one function you can finish tonight.'
+						)}
 					</p>
 					<ul class="case-rows">
 						{#each CASES as c, idx (c.slug)}
@@ -1573,7 +1611,7 @@
 						onclick={gateBehindSignIn}
 					>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
-						Browse all case studies
+						{tr('Browse all case studies')}
 						<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 							<path
 								d="M2 8h11M9 4l4 4-4 4"
@@ -1593,7 +1631,7 @@
 							<span>{@html brandLogoSvg(activeCase.logo, true)}</span>
 							<div>
 								<b>{activeCase.co}</b>
-								<span>Case study · {activeCase.area}</span>
+								<span>{tr('Case study ·')} {activeCase.area}</span>
 							</div>
 						</div>
 						<!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -1603,7 +1641,7 @@
 							onclick={gateBehindSignIn}
 						>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							Open in IDE →
+							{tr('Open in IDE →')}
 						</a>
 					</div>
 					<div class="cpl-swap" class:out={caseSwapping}>
@@ -1629,13 +1667,15 @@
 				<div class="g12 head">
 					<div class="sec-head" data-r>
 						<div class="label"><b>03</b> — CUDA &amp; GPU programming</div>
-						<h2 id="h2gpu">Think in warps, not loops.</h2>
+						<h2 id="h2gpu">{tr('Think in warps, not loops.')}</h2>
 						<p class="copy">
-							Move a stride, watch the memory traffic change, then write the kernel that earns the
-							speed-up.
+							{tr(
+								'Move a stride, watch the memory traffic change, then write the kernel that earns the speed-up.'
+							)}
 						</p>
 						<a class="tlink" href={resolve('/modules/gpu')} onclick={gateBehindSignIn}>
-							Explore GPU Programming <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Explore GPU Programming')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -1648,9 +1688,9 @@
 						</a>
 					</div>
 					<div class="figs">
-						<div><b>{data.cuda.chapters}</b><span>chapters of theory</span></div>
-						<div><b>{data.cuda.problems}</b><span>interactive kernels</span></div>
-						<div><b>{data.cuda.stages}</b><span>stages to multi-GPU</span></div>
+						<div><b>{data.cuda.chapters}</b><span>{tr('chapters of theory')}</span></div>
+						<div><b>{data.cuda.problems}</b><span>{tr('interactive kernels')}</span></div>
+						<div><b>{data.cuda.stages}</b><span>{tr('stages to multi-GPU')}</span></div>
 					</div>
 				</div>
 
@@ -1670,7 +1710,7 @@
 									>
 										<span class="i">0{idx + 1}</span>
 										<span>{item.listLabel}</span>
-										<span class="tag">figure</span>
+										<span class="tag">{tr('figure')}</span>
 										{#key gpuFig === item.key ? tourBarKey : 0}
 											<i
 												class="bar"
@@ -1682,7 +1722,7 @@
 								</li>
 							{/each}
 						</ol>
-						<div class="course-foot">Read · visualise · write the kernel</div>
+						<div class="course-foot">{tr('Read · visualise · write the kernel')}</div>
 					</div>
 
 					<figure
@@ -1747,8 +1787,8 @@
 										<button type="button" onclick={toggleRingPlay}>
 											{ringPlaying ? 'Pause' : 'Play'}
 										</button>
-										<button type="button" onclick={stepRing}>Step</button>
-										<button type="button" onclick={resetRing}>Reset</button>
+										<button type="button" onclick={stepRing}>{tr('Step')}</button>
+										<button type="button" onclick={resetRing}>{tr('Reset')}</button>
 									</div>
 								{/if}
 							</div>
@@ -1776,18 +1816,18 @@
 						</div>
 						<div class="rd-tools">
 							<div class="seg" aria-hidden="true">
-								<button tabindex="-1" type="button">Read</button><button
+								<button tabindex="-1" type="button">{tr('Read')}</button><button
 									tabindex="-1"
 									type="button"
 								>
-									Draw
+									{tr('Draw')}
 								</button><button tabindex="-1" type="button" aria-pressed="true">
-									Highlight
-								</button><button tabindex="-1" type="button">Text</button><button
+									{tr('Highlight')}
+								</button><button tabindex="-1" type="button">{tr('Text')}</button><button
 									tabindex="-1"
 									type="button"
 								>
-									Erase
+									{tr('Erase')}
 								</button>
 							</div>
 							<div class="swatches" aria-hidden="true">
@@ -1796,7 +1836,7 @@
 								<i style="background:#B8755C"></i>
 								<i style="background:#171820"></i>
 							</div>
-							<span class="saved">saved in this browser</span>
+							<span class="saved">{tr('saved in this browser')}</span>
 						</div>
 						<div
 							class="rd-prog"
@@ -1811,10 +1851,11 @@
 						<div class="rd-body">
 							<div class="page">
 								<div class="sec-no">§3.2.1 · Vaswani et al., 2017</div>
-								<h4>Scaled Dot-Product Attention</h4>
+								<h4>{tr('Scaled Dot-Product Attention')}</h4>
 								<p>
-									Each query is compared with every key. <mark>
-										The scores are divided by the square root of the key dimension
+									{tr('Each query is compared with every key.')}
+									<mark>
+										{tr('The scores are divided by the square root of the key dimension')}
 									</mark>, passed through a softmax, and used to weight the values.
 								</p>
 								<div class="eqn">
@@ -1834,20 +1875,21 @@
 											stroke-linecap="round"
 											stroke-linejoin="round"
 										/>
-									</svg>keeps softmax out of its flat, tiny-gradient tails
+									</svg>{tr('keeps softmax out of its flat, tiny-gradient tails')}
 								</div>
 							</div>
 							<div class="notes">
-								<div class="hd"><span>Notes</span><span>3</span></div>
+								<div class="hd"><span>{tr('Notes')}</span><span>3</span></div>
 								<div class="note">
-									<b>§3.2.1</b>Without the √dₖ scale, large dot products saturate softmax and
-									gradients vanish.
+									<b>§3.2.1</b>{tr(
+										'Without the √dₖ scale, large dot products saturate softmax and gradients vanish.'
+									)}
 								</div>
 								<div class="note">
 									<b>§3.2.2</b>Multi-head: h smaller attentions in parallel, then concatenate.
 								</div>
 								<div class="note">
-									<b>TODO</b>Implement scaled_dot_product_attention in the exercises.
+									<b>TODO</b>{tr('Implement scaled_dot_product_attention in the exercises.')}
 								</div>
 							</div>
 						</div>
@@ -1855,13 +1897,16 @@
 				</div>
 				<div class="sec-head" data-r>
 					<div class="label"><b>04</b> — Research papers</div>
-					<h2 id="h2papers">Read the paper. Mark it up. Then build it.</h2>
+					<h2 id="h2papers">{tr('Read the paper. Mark it up. Then build it.')}</h2>
 					<p class="copy">
-						The papers that built the field, from backpropagation to the transformer, with exercises
-						that make you implement each idea.
+						{tr(
+							'The papers that built the field, from backpropagation to the transformer, with exercises that make you implement each idea.'
+						)}
 					</p>
 					<div class="feats">
-						<span>Highlight</span><span>Annotate</span><span>Notes</span><span>Progress</span>
+						<span>{tr('Highlight')}</span><span>{tr('Annotate')}</span><span>
+							{tr('Notes')}
+						</span><span>{tr('Progress')}</span>
 					</div>
 					<a
 						class="tlink"
@@ -1869,7 +1914,8 @@
 						style="margin-top:28px"
 						onclick={gateBehindSignIn}
 					>
-						Browse the papers <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+						{tr('Browse the papers')}
+						<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 							<path
 								d="M2 8h11M9 4l4 4-4 4"
 								fill="none"
@@ -1890,13 +1936,15 @@
 				<div class="g12 head">
 					<div class="sec-head" data-r>
 						<div class="label"><b>05</b> — Frontier AI &amp; inference</div>
-						<h2 id="h2infer">Watch a model think, one token at a time.</h2>
+						<h2 id="h2infer">{tr('Watch a model think, one token at a time.')}</h2>
 						<p class="copy">
-							Prefill, decode, the KV cache and the memory it quietly eats. You build every piece of
-							the serving path.
+							{tr(
+								'Prefill, decode, the KV cache and the memory it quietly eats. You build every piece of the serving path.'
+							)}
 						</p>
 						<a class="tlink" href={resolve('/modules/inference')} onclick={gateBehindSignIn}>
-							Explore Inference track <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Explore Inference track')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -1917,8 +1965,8 @@
 								<button type="button" onclick={onInfPlayClick}>
 									{infPlaying ? 'Pause' : 'Play'}
 								</button>
-								<button type="button" onclick={onInfStepClick}>Step</button>
-								<button type="button" onclick={onInfResetClick}>Reset</button>
+								<button type="button" onclick={onInfStepClick}>{tr('Step')}</button>
+								<button type="button" onclick={onInfResetClick}>{tr('Reset')}</button>
 							</div>
 						</div>
 						<div class="fig" id="infBox" bind:this={infBoxEl}>
@@ -1926,11 +1974,13 @@
 						</div>
 					</figure>
 					<div class="kv" data-r>
-						<div class="label">KV cache memory · gqa_memory_advantage</div>
+						<div class="label">{tr('KV cache memory · gqa_memory_advantage')}</div>
 						<div class="fx">2 · b · l · t · h<sub>kv</sub> · d · bytes</div>
 						<div class="ctl">
 							<div>
-								<span class="label" style="display:block;margin-bottom:10px">Attention</span>
+								<span class="label" style="display:block;margin-bottom:10px">
+									{tr('Attention')}
+								</span>
 								<div class="seg">
 									{#each [32, 8, 1] as h (h)}
 										<button
@@ -1945,25 +1995,26 @@
 							</div>
 							<div>
 								<label for="kvT">
-									Context <output>{kvTokens.toLocaleString('en-US')} tokens</output>
+									{tr('Context')} <output>{kvTokens.toLocaleString('en-US')} tokens</output>
 								</label>
 								<input type="range" id="kvT" min="0" max="7" step="1" bind:value={kvTIdx} />
 							</div>
 							<div>
 								<label for="kvB">
-									Batch <output>{kvBatch} sequence{kvBatch > 1 ? 's' : ''}</output>
+									{tr('Batch')} <output>{kvBatch} sequence{kvBatch > 1 ? 's' : ''}</output>
 								</label>
 								<input type="range" id="kvB" min="0" max="6" step="1" bind:value={kvBIdx} />
 							</div>
 						</div>
-						<div class="out"><b>{kvOutText}</b><span>GB of KV cache</span></div>
+						<div class="out"><b>{kvOutText}</b><span>{tr('GB of KV cache')}</span></div>
 						<div class="meter" class:over={kvOver}>
 							<i style:width={`${kvMeterPct}%`}></i>
 						</div>
 						<div class="fit">{kvFitText}</div>
 						<p class="disc">
-							Example model: 32 layers, 32 query heads, head dimension 128, fp16. The formula is the
-							one you implement in the problem.
+							{tr(
+								'Example model: 32 layers, 32 query heads, head dimension 128, fp16. The formula is the one you implement in the problem.'
+							)}
 						</p>
 					</div>
 				</div>
@@ -1976,12 +2027,17 @@
 				<div class="label" style="margin-bottom:26px"><b>06</b> — Beyond writing code</div>
 				<div class="stmt" id="h2why">
 					<p class="split">
-						{#each WHY_LINE_1 as word, i (word + i)}{i > 0 ? ' ' : ''}<span class="w">
+						{#each locale.zh ? ['学会写代码只是第一步。'] : WHY_LINE_1 as word, i (word + i)}{i > 0
+								? ' '
+								: ''}<span class="w">
 								{word}
 							</span>{/each}
 					</p>
 					<p class="serif split">
-						{#each WHY_LINE_2 as word, i (word + i)}{i > 0 ? ' ' : ''}<span class="w">
+						{#each locale.zh ? ['更重要的是理解代码背后的运算。'] : WHY_LINE_2 as word, i (word + i)}{i >
+							0
+								? ' '
+								: ''}<span class="w">
 								{word}
 							</span>{/each}
 					</p>
@@ -1990,7 +2046,7 @@
 					{@html graphSvg}
 				</div>
 				<div class="tag">
-					<span class="label">Understand what happens beneath the abstraction.</span>
+					<span class="label">{tr('Understand what happens beneath the abstraction.')}</span>
 					<span class="label">Fig. 06 · forward pass in ink, gradients in ultramarine</span>
 				</div>
 			</div>
@@ -2002,12 +2058,12 @@
 				<div class="g12">
 					<div class="sec-head" data-r>
 						<div class="label"><b>07</b> — Free, forever</div>
-						<h2 id="h2free">Knowledge this foundational should be free.</h2>
+						<h2 id="h2free">{tr('Knowledge this foundational should be free.')}</h2>
 						<ul class="pledges">
-							<li>Free forever</li>
-							<li>No subscriptions</li>
-							<li>We never sell your data</li>
-							<li>Funded by sponsorships and donations</li>
+							<li>{tr('Free forever')}</li>
+							<li>{tr('No subscriptions')}</li>
+							<li>{tr('We never sell your data')}</li>
+							<li>{tr('Funded by sponsorships and donations')}</li>
 						</ul>
 					</div>
 					<div class="free-plate" id="gdPlate" data-r bind:this={gdPlateEl}>
@@ -2015,9 +2071,9 @@
 					</div>
 				</div>
 				<div class="infra" data-r>
-					<div><span class="label">Hosting &amp; OSS support</span>Vercel · Mintlify</div>
+					<div><span class="label">{tr('Hosting & OSS support')}</span>Vercel · Mintlify</div>
 					<div>
-						<span class="label">Source</span><a
+						<span class="label">{tr('Source')}</span><a
 							href={GITHUB_URL}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -2026,7 +2082,7 @@
 						</a>
 					</div>
 					<div>
-						<span class="label">Updates</span><a
+						<span class="label">{tr('Updates')}</span><a
 							href="https://x.com/TrenTorch"
 							target="_blank"
 							rel="noopener noreferrer"
@@ -2035,7 +2091,7 @@
 						</a>
 					</div>
 					<div>
-						<span class="label">Contact</span><a href={resolve('/contact')}>
+						<span class="label">{tr('Contact')}</span><a href={resolve('/contact')}>
 							engineering@trentorch.com
 						</a>
 					</div>
@@ -2047,8 +2103,8 @@
 		<section class="sec inside lazy" aria-labelledby="h2inside">
 			<div class="wrap">
 				<div class="sec-head" data-r>
-					<div class="label"><span class="sq" aria-hidden="true"></span>Look inside</div>
-					<h2 id="h2inside">Open a page and start writing.</h2>
+					<div class="label"><span class="sq" aria-hidden="true"></span>{tr('Look inside')}</div>
+					<h2 id="h2inside">{tr('Open a page and start writing.')}</h2>
 					<p class="copy">
 						Three real pages from the platform, redesigned: a CUDA chapter with a live figure, the
 						problem workspace, and a paper read line by line.
@@ -2063,11 +2119,16 @@
 						onclick={gateBehindSignIn}
 					>
 						<div class="ins-ill">{@html insideGpuSvg}</div>
-						<span class="label">GPU Programming · D1</span>
-						<h3>Global memory coalescing</h3>
-						<p>Theory, a figure you can drive, check-yourself questions and the practice kernel.</p>
+						<span class="label">{tr('GPU Programming · D1')}</span>
+						<h3>{tr('Global memory coalescing')}</h3>
+						<p>
+							{tr(
+								'Theory, a figure you can drive, check-yourself questions and the practice kernel.'
+							)}
+						</p>
 						<span class="go">
-							Read the chapter <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Read the chapter')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -2087,14 +2148,16 @@
 						onclick={gateBehindSignIn}
 					>
 						<div class="ins-ill">{@html insideProblemSvg}</div>
-						<span class="label">Problemset · workspace</span>
-						<h3>Statement, editor, hints, tests</h3>
+						<span class="label">{tr('Problemset · workspace')}</span>
+						<h3>{tr('Statement, editor, hints, tests')}</h3>
 						<p>
-							Python runs in your browser. The CUDA kernel runs on a small simulator that measures
-							coalescing.
+							{tr(
+								'Python runs in your browser. The CUDA kernel runs on a small simulator that measures coalescing.'
+							)}
 						</p>
 						<span class="go">
-							Solve a problem <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Solve a problem')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -2114,14 +2177,16 @@
 						onclick={gateBehindSignIn}
 					>
 						<div class="ins-ill">{@html insidePaperSvg}</div>
-						<span class="label">Research papers · 2017</span>
+						<span class="label">{tr('Research papers · 2017')}</span>
 						<h3>Attention Is All You Need</h3>
 						<p>
-							Every section in plain words, symbols you can hover, worked examples, then code the
-							core idea.
+							{tr(
+								'Every section in plain words, symbols you can hover, worked examples, then code the core idea.'
+							)}
 						</p>
 						<span class="go">
-							Read the paper <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Read the paper')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -2141,14 +2206,14 @@
 		<section class="faq" aria-labelledby="h2faq">
 			<div class="wrap">
 				<div class="sec-head" data-r>
-					<div class="label"><span class="sq" aria-hidden="true"></span>Questions</div>
-					<h2 id="h2faq">Straight answers.</h2>
+					<div class="label"><span class="sq" aria-hidden="true"></span>{tr('Questions')}</div>
+					<h2 id="h2faq">{tr('Straight answers.')}</h2>
 				</div>
 				<div class="faq-list" data-r>
 					{#each faq as item (item.question)}
 						<details>
-							<summary>{item.question}</summary>
-							<p>{item.answer}</p>
+							<summary>{tr(item.question)}</summary>
+							<p>{locale.zh ? (answers[item.question] ?? item.answer) : item.answer}</p>
 						</details>
 					{/each}
 				</div>
@@ -2159,12 +2224,15 @@
 		<section class="closing" aria-labelledby="h2close">
 			<div class="wrap">
 				<div class="close-in" data-r>
-					<div class="label"><span class="sq" aria-hidden="true"></span>Your first commit</div>
-					<h2 id="h2close">Start with one function.</h2>
-					<p class="close-serif">softmax today. A transformer by the end of the month.</p>
+					<div class="label">
+						<span class="sq" aria-hidden="true"></span>{tr('Your first commit')}
+					</div>
+					<h2 id="h2close">{tr('Start with one function.')}</h2>
+					<p class="close-serif">{tr('softmax today. A transformer by the end of the month.')}</p>
 					<div class="ctas">
 						<a class="btn btn-light" href={resolve('/problemset')} onclick={gateBehindSignIn}>
-							Explore TrenTorch <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Explore TrenTorch')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -2176,7 +2244,8 @@
 							</svg>
 						</a>
 						<a class="tlink tlink-light" href={resolve('/modules')}>
-							Browse curriculum <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+							{tr('Browse curriculum')}
+							<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M2 8h11M9 4l4 4-4 4"
 									fill="none"
@@ -2202,7 +2271,7 @@
 				<div>
 					<span class="label">TrenTorch</span>
 					<p style="color:var(--ink-2);max-width:32ch;font-size:14.5px">
-						An open learning institution for machine learning, GPUs and inference. Built by
+						{tr('An open learning institution for machine learning, GPUs and inference. Built by')}
 						<a href="https://x.com/aadityansha_06" target="_blank" rel="noopener noreferrer">
 							Aadityansha Verma
 						</a>
@@ -2213,35 +2282,43 @@
 					</p>
 				</div>
 				<div>
-					<span class="label">Practice</span>
+					<span class="label">{tr('Practice')}</span>
 					<ul>
-						<li><a href={resolve('/problemset')} onclick={gateBehindSignIn}>Problemset</a></li>
-						<li><a href={resolve('/modules')}>Modules</a></li>
 						<li>
-							<a href={resolve('/modules/software')} onclick={gateBehindSignIn}>DSA Sheet</a>
+							<a href={resolve('/problemset')} onclick={gateBehindSignIn}>{tr('Problemset')}</a>
+						</li>
+						<li><a href={resolve('/modules')}>{tr('Modules')}</a></li>
+						<li>
+							<a href={resolve('/modules/software')} onclick={gateBehindSignIn}>
+								{tr('DSA Sheet')}
+							</a>
 						</li>
 						<li>
-							<a href={resolve('/potd')} onclick={gateBehindSignIn}>Problem of the Day</a>
+							<a href={resolve('/potd')} onclick={gateBehindSignIn}>{tr('Problem of the Day')}</a>
 						</li>
 					</ul>
 				</div>
 				<div>
-					<span class="label">Learn</span>
+					<span class="label">{tr('Learn')}</span>
 					<ul>
 						<li>
-							<a href={resolve('/modules/gpu')} onclick={gateBehindSignIn}>GPU Programming</a>
+							<a href={resolve('/modules/gpu')} onclick={gateBehindSignIn}>
+								{tr('GPU Programming')}
+							</a>
 						</li>
 						<li>
-							<a href={resolve('/modules/inference')} onclick={gateBehindSignIn}>Inference</a>
+							<a href={resolve('/modules/inference')} onclick={gateBehindSignIn}>
+								{tr('Inference')}
+							</a>
 						</li>
 						<li>
-							<a href={resolve('/papers')} onclick={gateBehindSignIn}>Research papers</a>
+							<a href={resolve('/papers')} onclick={gateBehindSignIn}>{tr('Research papers')}</a>
 						</li>
-						<li><a href={resolve('/blogs')}>Blog</a></li>
+						<li><a href={resolve('/blogs')}>{tr('Blog')}</a></li>
 					</ul>
 				</div>
 				<div>
-					<span class="label">Project</span>
+					<span class="label">{tr('Project')}</span>
 					<ul>
 						<li>
 							<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -2249,7 +2326,7 @@
 						<li>
 							<a href="https://x.com/TrenTorch" target="_blank" rel="noopener noreferrer">X</a>
 						</li>
-						<li><a href={resolve('/contact')}>Contact</a></li>
+						<li><a href={resolve('/contact')}>{tr('Contact')}</a></li>
 						<li><a href="mailto:engineering@trentorch.com">engineering@trentorch.com</a></li>
 						<li>
 							<a
@@ -2257,7 +2334,7 @@
 								target="_blank"
 								rel="noopener noreferrer"
 							>
-								Code of Conduct
+								{tr('Code of Conduct')}
 							</a>
 						</li>
 					</ul>
@@ -2267,16 +2344,16 @@
 				{@html dotMarkSvg}
 			</div>
 			<p class="credit">
-				Designed by
+				{tr('Designed by')}
 				<a href="https://x.com/aadityansha_06" target="_blank" rel="noopener noreferrer">
 					<b>Aadityansha</b>
 				</a><i aria-hidden="true"></i>
 			</p>
 			<div class="fine">
 				<span>
-					TrenTorch · free forever · PolyForm Noncommercial 1.0.0 ·
-					<a href={resolve('/terms')}>Terms</a> ·
-					<a href={resolve('/privacy')}>Privacy</a>
+					{tr('TrenTorch · free forever · PolyForm Noncommercial 1.0.0 ·')}
+					<a href={resolve('/terms')}>{tr('Terms')}</a> ·
+					<a href={resolve('/privacy')}>{tr('Privacy')}</a>
 				</span>
 				<span class="fine-note">
 					"Learners signing up from" is based on the email domains people used to sign up, counted

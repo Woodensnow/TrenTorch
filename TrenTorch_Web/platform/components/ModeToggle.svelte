@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { onMount } from 'svelte';
 
 	let dark = $state(false);
@@ -53,8 +54,8 @@
 	type="button"
 	class="theme-t"
 	aria-pressed={dark}
-	aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-	title={dark ? 'Light mode' : 'Dark mode'}
+	aria-label={dark ? tr('Switch to light mode') : tr('Switch to dark mode')}
+	title={dark ? tr('Light mode') : tr('Dark mode')}
 	onclick={toggle}
 >
 	<svg class="sun" viewBox="0 0 20 20" aria-hidden="true">

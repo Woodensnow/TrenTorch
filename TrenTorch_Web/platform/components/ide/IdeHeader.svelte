@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LanguageToggle from '$components/LanguageToggle.svelte';
+	import { tr, locale, toggleLocale } from '$data/i18n/locale.svelte';
 	import { ideOrigin } from './ide-origin';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -234,8 +236,8 @@
 		<a
 			href={resolve('/')}
 			class="ide-home-link flex items-center rounded-md p-1 transition-opacity hover:opacity-80"
-			title="TrenTorch home"
-			aria-label="TrenTorch home"
+			title={tr('TrenTorch home')}
+			aria-label={tr('TrenTorch home')}
 		>
 			<Logo />
 		</a>
@@ -253,21 +255,23 @@
 			{#if content.metadata.kind === 'dsa'}
 				<Dialog.Trigger
 					class="hidden min-w-0 items-center gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-muted sm:flex"
-					title="Problem list"
+					title={tr('Problem list')}
 				>
 					<ListChecks class="size-4 shrink-0 text-muted-foreground" />
 					<span class="shrink-0 text-muted-foreground">{crumb}</span>
 					<span class="text-muted-foreground/60" aria-hidden="true">/</span>
-					<span class="truncate font-medium">{place ? place.step : content.metadata.title}</span>
+					<span class="truncate font-medium">
+						{place ? tr(place.step) : tr(content.metadata.title)}
+					</span>
 				</Dialog.Trigger>
 			{:else}
 				<div class="ide-header-divider h-4 w-px bg-border"></div>
 				<Dialog.Trigger
 					class="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-foreground transition-colors hover:bg-muted"
-					title="Problem list"
+					title={tr('Problem list')}
 				>
 					<ListChecks class="size-3.5 shrink-0 text-muted-foreground" />
-					<span class="hidden truncate font-medium sm:inline">{content.metadata.title}</span>
+					<span class="hidden truncate font-medium sm:inline">{tr(content.metadata.title)}</span>
 				</Dialog.Trigger>
 			{/if}
 			<!-- Not portaled, so SvelteKit's router handles these links and it shows in fullscreen. -->
@@ -276,7 +280,7 @@
 				class="data-open:slide-in-from-left data-closed:slide-out-to-left data-open:zoom-in-100 data-closed:zoom-out-100 top-0 left-0 flex h-full max-w-sm translate-x-0 translate-y-0 flex-col rounded-none border-y-0 border-l-0 p-0 font-mono text-xs"
 			>
 				<div class="border-b border-border px-4 py-3">
-					<Dialog.Title class="text-sm">Problems</Dialog.Title>
+					<Dialog.Title class="text-sm">{tr('Problems')}</Dialog.Title>
 					{#if drawer.label}
 						<Dialog.Description class="text-muted-foreground">
 							{drawer.label}
@@ -297,23 +301,23 @@
 						>
 							<span class="w-5 shrink-0 text-right tabular-nums opacity-60">{i + 1}</span>
 							<SolvedMark {isSolved} questionTitle={question.title} />
-							<span class="truncate">{question.title}</span>
+							<span class="truncate">{tr(question.title)}</span>
 							{#if isCurrent}
 								<span
 									class="ml-auto size-2 shrink-0 rounded-full bg-(--ide-accent)"
-									title="Current problem"
+									title={tr('Current problem')}
 								></span>
 							{/if}
 						</a>
 					{:else}
-						<p class="px-4 py-2 text-muted-foreground">No problems listed here yet.</p>
+						<p class="px-4 py-2 text-muted-foreground">{tr('No problems listed here yet.')}</p>
 					{/each}
 				</nav>
 				<figure class="border-t border-border bg-secondary/40 px-4 py-3 text-center">
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- static SVG from our own library -->
 					<div class="mx-auto max-w-[140px] opacity-80">{@html lib['summit']?.() ?? ''}</div>
 					<figcaption class="mt-1.5 font-sans text-[11px] text-muted-foreground">
-						Grandmasters aren’t made by courses, they’re made by consistency.
+						{tr('Grandmasters aren’t made by courses, they’re made by consistency.')}
 					</figcaption>
 				</figure>
 			</Dialog.Content>
@@ -324,8 +328,8 @@
 		<div class="ml-1 hidden shrink-0 items-center sm:flex">
 			<a
 				href={prevHref ?? undefined}
-				title="Previous question"
-				aria-label="Previous question"
+				title={tr('Previous question')}
+				aria-label={tr('Previous question')}
 				aria-disabled={!prevHref}
 				tabindex={prevHref ? 0 : -1}
 				class="flex items-center rounded-md p-1.5 text-muted-foreground transition-colors {prevHref
@@ -341,8 +345,8 @@
 			{/if}
 			<a
 				href={nextHref ?? undefined}
-				title="Next question"
-				aria-label="Next question"
+				title={tr('Next question')}
+				aria-label={tr('Next question')}
 				aria-disabled={!nextHref}
 				tabindex={nextHref ? 0 : -1}
 				class="flex items-center rounded-md p-1.5 text-muted-foreground transition-colors {nextHref
@@ -362,14 +366,14 @@
 			class="press flex h-9 items-center gap-2 rounded-md bg-muted px-4 text-sm font-medium text-foreground hover:bg-foreground/15 disabled:pointer-events-none disabled:opacity-40"
 			disabled={isBusy}
 			onclick={onRunCode}
-			title="Run code (Shift+Enter)"
+			title={tr('Run code (Shift+Enter)')}
 		>
 			{#if isBusy}
 				<Loader2 class="size-4 animate-spin" />
 			{:else}
 				<Play class="size-3.5 fill-current" />
 			{/if}
-			<span class="run-label">Run</span>
+			<span class="run-label">{tr('Run')}</span>
 		</button>
 
 		<button
@@ -377,15 +381,16 @@
 			class="press flex h-9 items-center gap-2 rounded-md bg-muted px-4 text-sm font-semibold text-(--ide-ok) hover:bg-foreground/15 disabled:pointer-events-none disabled:opacity-40"
 			disabled={isBusy}
 			onclick={onRunTests}
-			title="Run the test suite and submit"
+			title={tr('Run the test suite and submit')}
 		>
 			<CloudUpload class="size-4" />
-			<span>Submit</span>
+			<span>{tr('Submit')}</span>
 		</button>
 	</div>
 
 	<!-- Right: ModeToggle / ThemePicker / More / Account -->
 	<div class="ide-header-tools flex items-center gap-1.5 justify-self-end">
+		<div class="hidden sm:flex"><LanguageToggle /></div>
 		<ModeToggle />
 		<ThemePicker {fontSize} {onFontSize} />
 		<div class="relative" bind:this={menuRoot}>
@@ -396,8 +401,8 @@
 					: ''}"
 				aria-haspopup="menu"
 				aria-expanded={menuOpen}
-				title="More"
-				aria-label="More actions"
+				title={tr('More')}
+				aria-label={tr('More actions')}
 				onclick={() => (menuOpen = !menuOpen)}
 			>
 				<Ellipsis class="size-4" />
@@ -407,6 +412,16 @@
 					role="menu"
 					class="more-menu absolute top-full right-0 z-50 mt-2 w-64 rounded-lg border border-border bg-background p-1.5 shadow-2xl"
 				>
+					<div class="sm:hidden">
+						<button
+							type="button"
+							role="menuitem"
+							class="menu-item"
+							onclick={() => choose(toggleLocale)}
+						>
+							{locale.zh ? 'English' : '简体中文'}
+						</button>
+					</div>
 					<button
 						type="button"
 						role="menuitem"
@@ -418,7 +433,7 @@
 						{:else}
 							<Maximize class="size-4 shrink-0" />
 						{/if}
-						<span>{isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}</span>
+						<span>{tr(isFullscreen ? 'Exit fullscreen' : 'Fullscreen')}</span>
 					</button>
 					<button
 						type="button"
@@ -428,8 +443,8 @@
 					>
 						<RotateCcw class="size-4 shrink-0" />
 						<span class="flex flex-col">
-							<span>Reset code</span>
-							<span class="menu-hint">Back to the starter code</span>
+							<span>{tr('Reset code')}</span>
+							<span class="menu-hint">{tr('Back to the starter code')}</span>
 						</span>
 					</button>
 					<button
@@ -440,8 +455,8 @@
 					>
 						<RefreshCcw class="size-4 shrink-0" />
 						<span class="flex flex-col">
-							<span>Re-attempt question</span>
-							<span class="menu-hint">Reset the code and mark it unsolved</span>
+							<span>{tr('Re-attempt question')}</span>
+							<span class="menu-hint">{tr('Reset the code and mark it unsolved')}</span>
 						</span>
 					</button>
 				</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { tick } from 'svelte';
 	import { House, ChartNoAxesColumn, CalendarDays, Settings } from '@lucide/svelte';
 	import AccountHeader from '$components/AccountHeader.svelte';
@@ -65,7 +66,7 @@
 
 <main id="main" class="acct">
 	<aside class="acct-side" aria-label="Account sections">
-		<span class="acct-label">Account</span>
+		<span class="acct-label">{tr('Account')}</span>
 		<nav>
 			{#each views as v (v.id)}
 				<button
@@ -83,7 +84,7 @@
 
 	<div class="acct-main">
 		<p class="acct-crumb">
-			<i aria-hidden="true"></i>Account <span aria-hidden="true">/</span>
+			<i aria-hidden="true"></i>{tr('Account')} <span aria-hidden="true">/</span>
 			<b>{views.find((v) => v.id === view)?.label}</b>
 		</p>
 
@@ -98,16 +99,16 @@
 						</div>
 					{/if}
 					<div>
-						<dt>Solved</dt>
+						<dt>{tr('Solved')}</dt>
 						<dd>{stats.completed}<small>&nbsp;/&nbsp;{stats.total}</small></dd>
 					</div>
 					<div>
-						<dt>In progress</dt>
+						<dt>{tr('In progress')}</dt>
 						<dd>{inProgress}</dd>
 					</div>
 					{#if streak !== null}
 						<div>
-							<dt>Day streak</dt>
+							<dt>{tr('Day streak')}</dt>
 							<dd>{streak}</dd>
 						</div>
 					{/if}
@@ -121,16 +122,16 @@
 				</div>
 			{/if}
 			<div class="acct-grid even">
-				<section class="acct-panel" aria-label="Progress">
-					<h2 class="acct-h">Progress</h2>
+				<section class="acct-panel" aria-label={tr('Progress')}>
+					<h2 class="acct-h">{tr('Progress')}</h2>
 					<ul class="acct-bars">
 						<li>
-							<span>Curriculum</span>
+							<span>{tr('Curriculum')}</span>
 							<i style="--w:{stats.total ? (stats.completed / stats.total) * 100 : 0}%"></i>
 							<em>{stats.completed} / {stats.total}</em>
 						</li>
 						<li>
-							<span>Problemset</span>
+							<span>{tr('Problemset')}</span>
 							<i
 								style="--w:{problemsetStats.total
 									? (problemsetStats.solved / problemsetStats.total) * 100
@@ -140,20 +141,20 @@
 						</li>
 					</ul>
 				</section>
-				<section class="acct-panel" aria-label="By difficulty">
-					<h2 class="acct-h">By difficulty</h2>
+				<section class="acct-panel" aria-label={tr('By difficulty')}>
+					<h2 class="acct-h">{tr('By difficulty')}</h2>
 					<DifficultyChart />
 				</section>
 			</div>
 		{:else if view === 'progress'}
-			<h1 class="acct-title">Progress</h1>
+			<h1 class="acct-title">{tr('Progress')}</h1>
 			<div class="acct-grid even">
 				<section class="acct-panel">
-					<h2 class="acct-h">By level</h2>
+					<h2 class="acct-h">{tr('By level')}</h2>
 					<DifficultyChart />
 				</section>
 				<section class="acct-panel">
-					<h2 class="acct-h">Problemset by level</h2>
+					<h2 class="acct-h">{tr('Problemset by level')}</h2>
 					<ul class="acct-bars">
 						{#each problemsetStats.byDifficulty as p (p.difficulty)}
 							<li>
@@ -173,7 +174,7 @@
 				</section>
 			</div>
 			<section class="acct-panel flat">
-				<h2 class="acct-h">By part</h2>
+				<h2 class="acct-h">{tr('By part')}</h2>
 				<PartsChart />
 			</section>
 		{:else if view === 'activity'}
@@ -184,12 +185,12 @@
 			<h1 class="acct-title">Settings</h1>
 			<div bind:this={profileEl} class="scroll-mt-20">
 				<section class="acct-panel flat">
-					<h2 class="acct-h">Edit profile</h2>
+					<h2 class="acct-h">{tr('Edit profile')}</h2>
 					<ProfileSection />
 				</section>
 			</div>
 			<section class="acct-panel flat">
-				<h2 class="acct-h">Delete account</h2>
+				<h2 class="acct-h">{tr('Delete account')}</h2>
 				<DeleteAccountCard />
 			</section>
 		{/if}

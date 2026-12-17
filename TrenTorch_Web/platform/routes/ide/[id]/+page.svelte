@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -774,7 +775,7 @@
 		class="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-background px-6 text-center"
 	>
 		<p class="font-mono text-sm text-muted-foreground">
-			No IDE content published yet for <span class="text-foreground">{data.id}</span>.
+			{tr('No IDE content published yet for')} <span class="text-foreground">{data.id}</span>.
 		</p>
 		<a
 			href={backHref}
@@ -830,7 +831,7 @@
 				onclick={() => (mobileActiveTab = 'guide')}
 			>
 				<BookOpen class="size-3.5" />
-				<span>Question</span>
+				<span>{tr('Question')}</span>
 			</button>
 			<button
 				type="button"
@@ -841,7 +842,7 @@
 				onclick={() => (mobileActiveTab = 'editor')}
 			>
 				<Code2 class="size-3.5" />
-				<span>Code</span>
+				<span>{tr('Code')}</span>
 			</button>
 			<button
 				type="button"
@@ -852,7 +853,7 @@
 				onclick={() => (mobileActiveTab = 'output')}
 			>
 				<Terminal class="size-3.5" />
-				<span>Results</span>
+				<span>{tr('Results')}</span>
 			</button>
 		</div>
 
@@ -871,7 +872,7 @@
 				<div
 					class="hidden h-10 shrink-0 items-center justify-between border-b border-border bg-secondary px-3 md:flex"
 				>
-					<span class="text-xs font-medium text-muted-foreground">Question</span>
+					<span class="text-xs font-medium text-muted-foreground">{tr('Question')}</span>
 					<button
 						type="button"
 						class="pane-control"
@@ -954,11 +955,11 @@
 									type="button"
 									class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 									onclick={() => reindentCode()}
-									title="Fix indentation for the entire file"
-									aria-label="Fix indentation"
+									title={tr('Fix indentation for the entire file')}
+									aria-label={tr('Fix indentation')}
 								>
 									<IndentIncrease class="size-3.5" />
-									<span class="hidden sm:inline">Fix indent</span>
+									<span class="hidden sm:inline">{tr('Fix indent')}</span>
 								</button>
 							{/if}
 							<button
@@ -1029,7 +1030,7 @@
 								}}
 							>
 								<tab.icon class="size-3.5" />
-								<span>{tab.label}</span>
+								<span>{tr(tab.label)}</span>
 							</button>
 						{/each}
 						<span
@@ -1037,7 +1038,7 @@
 								? ''
 								: 'md:inline'}"
 						>
-							Run your code to see results
+							{tr('Run your code to see results')}
 						</span>
 						<button
 							type="button"
