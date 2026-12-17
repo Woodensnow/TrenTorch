@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TrenTorch 中文",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "点击扩展图标切换简体中文与原文。仅替换匹配的页面文案。",
   "permissions": [
     "storage"
@@ -24,7 +24,7 @@
         "zh-CN.js",
         "translate.js"
       ],
-      "run_at": "document_idle",
+      "run_at": "document_start",
       "include_globs": [
         "https://trentorch.com/*",
         "https://www.trentorch.com/*",
