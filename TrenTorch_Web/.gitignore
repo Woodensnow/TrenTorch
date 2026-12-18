@@ -26,3 +26,8 @@ vite.config.ts.timestamp-*
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# translate_zh.py local state
+maintainer_use/.translate_cache.json
+maintainer_use/.translate_cache.tmp
+maintainer_use/translate_failures.log
