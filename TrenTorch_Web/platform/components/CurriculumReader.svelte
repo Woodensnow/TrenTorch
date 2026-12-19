@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { locale, tr } from '$data/i18n/locale.svelte';
+	import { locale, tr, questionTitle } from '$data/i18n/locale.svelte';
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
@@ -167,7 +167,7 @@
 		if (statusFilter && rowStatus(row.id) !== statusFilter) return false;
 		if (normalizedQuery) {
 			const hay =
-				`${tr(row.title)} ${tr(subTitle)} ${tr(chTitle)} ${row.title} ${row.year ?? ''} ${subTitle} ${chTitle}`.toLowerCase();
+				`${questionTitle(row.id, row.title)} ${tr(subTitle)} ${tr(chTitle)} ${row.title} ${row.year ?? ''} ${subTitle} ${chTitle}`.toLowerCase();
 			if (!hay.includes(normalizedQuery)) return false;
 		}
 		return true;
@@ -773,7 +773,7 @@
 															? 'Attempted'
 															: 'Not started'}
 												></span>
-												<span class="t">{tr(row.title)}</span>
+												<span class="t">{questionTitle(row.id, row.title)}</span>
 												{#if isPaper && row.year}
 													<span class="yr">{row.year}</span>
 												{:else if code}

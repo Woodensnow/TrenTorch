@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tr } from '$data/i18n/locale.svelte';
+	import { tr, questionTitle } from '$data/i18n/locale.svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
@@ -81,7 +81,7 @@
 	     has no click handler at all. -->
 	<SolvedMark
 		{isSolved}
-		questionTitle={question.title}
+		questionTitle={questionTitle(question.slug, question.title)}
 		class="cursor-not-allowed"
 		title={isSolved
 			? 'Solved: passed every test on Submit'
@@ -98,7 +98,7 @@
 		<span
 			class="flex min-w-0 items-center gap-2 {isSolved ? 'text-muted-foreground line-through' : ''}"
 		>
-			<span class="truncate">{tr(question.title)}</span>
+			<span class="truncate">{questionTitle(question.slug, question.title)}</span>
 			{#each tags as tag (tag)}
 				<span
 					class="shrink-0 rounded-sm border border-border px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground"

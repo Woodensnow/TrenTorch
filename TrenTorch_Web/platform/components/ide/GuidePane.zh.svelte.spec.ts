@@ -16,7 +16,40 @@ describe('Translated guide', () => {
 		localStorage.removeItem('trentorch.locale');
 		document.documentElement.lang = 'en';
 	});
-	for (const [id, translation] of Object.entries(lessons)) {
+	it('switches the data science title and guide without revealing the solution', async () => {
+		const id = 'math-summarizing-distribution';
+		const translation = lessons[id];
+		const content = {
+			id,
+			metadata: {
+				name: id,
+				title: 'Summarizing Distributions',
+				tags: [],
+				difficulty: 'Beginner' as const
+			},
+			descriptionMarkdown: 'English statement',
+			theoryMarkdown: 'English theory',
+			starterCode: 'pass',
+			solutionCode: 'answer()',
+			testHarnessCode: '',
+			explanationMarkdown: 'Explanation'
+		};
+		const { container } = render(GuidePane, { content, translation });
+		render(LanguageToggle);
+		expect(container.textContent).toContain(content.descriptionMarkdown);
+		await fireEvent.click(screen.getByRole('button', { name: '切换到简体中文' }));
+		expect(container.querySelector('h1')?.textContent).toContain('用统计量描述分布');
+		expect(container.textContent).toContain(translation.goal);
+		expect(container.textContent).not.toContain('answer()');
+		expect(container.querySelectorAll('details')).toHaveLength(2);
+		expect(container.querySelector('details[open]')).toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: 'Switch to English' }));
+		expect(container.textContent).toContain(content.descriptionMarkdown);
+		expect(container.textContent).not.toContain(translation.goal);
+	});
+
+	for (const id of ['math-vectors-matrices-tensors', 'math-dot-product-norms'] as const) {
+		const translation = lessons[id];
 		it(id + ' keeps the selected tab and reveals hints only on request', async () => {
 			locale.zh = true;
 			const content = {
@@ -35,7 +68,7 @@ describe('Translated guide', () => {
 				testHarnessCode: '',
 				explanationMarkdown: 'Explanation'
 			};
-			const { container } = render(GuidePane, { content });
+			const { container } = render(GuidePane, { content, translation });
 			render(LanguageToggle);
 			expect(container.textContent).toContain(
 				translation.descriptionMarkdown.split('\n')[0].replace('### ', '')

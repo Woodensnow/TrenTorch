@@ -1,6 +1,6 @@
 <script lang="ts">
 	import LanguageToggle from '$components/LanguageToggle.svelte';
-	import { tr, locale, toggleLocale } from '$data/i18n/locale.svelte';
+	import { tr, locale, toggleLocale, questionTitle } from '$data/i18n/locale.svelte';
 	import { ideOrigin } from './ide-origin';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -53,7 +53,7 @@
 		onRunCode = () => {},
 		onRunTests = () => {},
 		onToggleFullscreen = () => {}
-	} = $props<{
+	}: {
 		content: QuestionContent;
 		fromPage?: string | null;
 		fromPotd?: boolean;
@@ -73,7 +73,7 @@
 		onRunCode?: () => void;
 		onRunTests?: () => void;
 		onToggleFullscreen?: () => void;
-	}>();
+	} = $props();
 
 	// The "more" menu holds the occasional actions, so the bar stays light.
 	let menuOpen = $state(false);
@@ -261,7 +261,7 @@
 					<span class="shrink-0 text-muted-foreground">{crumb}</span>
 					<span class="text-muted-foreground/60" aria-hidden="true">/</span>
 					<span class="truncate font-medium">
-						{place ? tr(place.step) : tr(content.metadata.title)}
+						{place ? tr(place.step) : questionTitle(content.id, content.metadata.title)}
 					</span>
 				</Dialog.Trigger>
 			{:else}
@@ -271,7 +271,7 @@
 					title={tr('Problem list')}
 				>
 					<ListChecks class="size-3.5 shrink-0 text-muted-foreground" />
-					<span class="hidden truncate font-medium sm:inline">{tr(content.metadata.title)}</span>
+					<span class="hidden truncate font-medium sm:inline">{questionTitle(content.id, content.metadata.title)}</span>
 				</Dialog.Trigger>
 			{/if}
 			<!-- Not portaled, so SvelteKit's router handles these links and it shows in fullscreen. -->
@@ -300,8 +300,8 @@
 								: 'border-transparent text-muted-foreground hover:text-foreground'}"
 						>
 							<span class="w-5 shrink-0 text-right tabular-nums opacity-60">{i + 1}</span>
-							<SolvedMark {isSolved} questionTitle={question.title} />
-							<span class="truncate">{tr(question.title)}</span>
+							<SolvedMark {isSolved} questionTitle={questionTitle(question.id, question.title)} />
+							<span class="truncate">{questionTitle(question.id, question.title)}</span>
 							{#if isCurrent}
 								<span
 									class="ml-auto size-2 shrink-0 rounded-full bg-(--ide-accent)"

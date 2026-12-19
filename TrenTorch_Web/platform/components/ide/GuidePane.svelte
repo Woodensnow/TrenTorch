@@ -1,6 +1,6 @@
 <script lang="ts">
-	import lessons from '$data/i18n/questions.zh-CN.json';
-	import { locale, tr } from '$data/i18n/locale.svelte';
+	import type { TranslatedLesson } from '$data/i18n/lessons.server';
+	import { locale, tr, questionTitle } from '$data/i18n/locale.svelte';
 	import { marked } from 'marked';
 	import { markdownMath } from '$processes/markdown/markdown-math';
 	import { tick } from 'svelte';
@@ -54,13 +54,15 @@
 
 	let {
 		content,
+		translation = null,
 		isCompleted = false,
 		visibleTabs = ['description', 'theory', 'solution'],
 		initialTab = 'description',
 		companies = undefined,
 		language = 'python'
-	} = $props<{
+	}: {
 		content: QuestionContent;
+		translation?: TranslatedLesson | null;
 		isCompleted?: boolean;
 		/** Which guide tabs to offer for this question -- the ide/[id] page
 		 * narrows this for Problem of the Day questions (today's: just
@@ -75,7 +77,7 @@
 		/** The language the student has picked in the editor; the Solution tab opens in it when
 		 * the question has a solution in that language (DSA sheet only). */
 		language?: string;
-	}>();
+	} = $props();
 
 	let relatedModuleHref = $derived.by(() => {
 		const relatedModule = content.metadata.relatedModule;
@@ -110,12 +112,10 @@
 	let theoryContainer: HTMLElement | undefined = $state();
 	let generatedVisualizerRoot: HTMLDivElement | undefined = $state();
 
-	const translatedLessons: Partial<Record<string, (typeof lessons)[keyof typeof lessons]>> =
-		lessons;
-	let lesson = $derived(locale.zh ? translatedLessons[content.id] : undefined);
+	let lesson = $derived(locale.zh ? translation : null);
 	let descriptionParts = $derived.by(() => {
 		const description = lesson?.descriptionMarkdown ?? content.descriptionMarkdown;
-		const constraintsHeading = /^#{1,6}\s+(?:constraints\b|要求).*$/im.exec(description);
+		const constraintsHeading = /^#{1,6}\s+(?:constraints\b|实现要求|要求).*$/im.exec(description);
 		return constraintsHeading
 			? {
 					before: description.slice(0, constraintsHeading.index),
@@ -511,7 +511,7 @@
 					style="font-family: var(--font-serif); font-weight: 400;"
 					class="text-[clamp(26px,2.5vw,34px)] leading-[1.12] tracking-[-0.02em] text-foreground"
 				>
-					{tr(content.metadata.title)}
+					{questionTitle(content.id, content.metadata.title)}
 				</h1>
 				{#if isCompleted}
 					<span
@@ -538,6 +538,11 @@
 		</div>
 
 		{#if activeTab === 'description'}
+			{#if lesson?.goal}
+				<p class="mb-5 rounded-md border border-border bg-secondary/40 px-4 py-3 text-sm leading-relaxed">
+					{lesson.goal}
+				</p>
+			{/if}
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<div class="question-prose ide-prose">{@html descriptionBeforeConstraintsHtml}</div>
 			{#if content.metadata.theoryLinks?.length}
@@ -690,7 +695,7 @@
 						</span>
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						<p class="question-prose ide-prose mt-1 font-normal">
-							{@html toSafeInline(lesson?.hints[index] ?? hint)}
+							{@html toSafeInline(lesson?.hints?.[index] ?? hint)}
 						</p>
 					</div>
 				{/each}

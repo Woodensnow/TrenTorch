@@ -1,3 +1,4 @@
+import titles from './question-titles.zh-CN.json';
 import dictionary from './zh-CN.json';
 
 const preference = 'trentorch.locale';
@@ -40,4 +41,9 @@ export function toggleLocale() {
 
 export function tr(english: string): string {
 	return locale.zh && Object.hasOwn(messages, english) ? messages[english] : english;
+}
+
+// Different courses can reuse the same English title for different questions.
+export function questionTitle(id: string, english: string): string {
+	return locale.zh && Object.hasOwn(titles, id) ? titles[id as keyof typeof titles] : tr(english);
 }

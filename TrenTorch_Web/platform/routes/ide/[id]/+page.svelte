@@ -29,7 +29,7 @@
 	import { isPotdQuestion } from '$processes/potd/is-potd-question';
 	import { session } from '$processes/auth/session.svelte';
 	import { potdEntries } from '$data/potd';
-	import { guideTabsFor } from '$processes/ide-content/guide-tabs';
+	import { guideTabsFor, type GuideTab } from '$processes/ide-content/guide-tabs';
 	import { istDateString } from '$processes/potd/ist-date-string';
 	import { isCurrentPotd } from '$processes/rating/is-current-potd';
 	import { recordPotdOutcome } from '$processes/rating/supabase-rating-store';
@@ -106,7 +106,7 @@
 	// resolve() call in the component that renders the <a> can).
 	// ?guide=theory|solution|discussion and ?panel=tests open the IDE on that guide tab or with the
 	// results panel showing, so other pages can link straight to them.
-	let requestedGuideTab = $derived.by(() => {
+	let requestedGuideTab = $derived.by((): GuideTab => {
 		const value = browser ? page.url.searchParams.get('guide') : null;
 		return value === 'theory' || value === 'solution' || value === 'discussion'
 			? value
@@ -887,6 +887,7 @@
 				</div>
 				<div class="min-h-0 flex-1">
 					<GuidePane
+						translation={data.translation}
 						{content}
 						isCompleted={solved.isSolved(content.id)}
 						companies={data.companies}
