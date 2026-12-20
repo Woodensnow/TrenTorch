@@ -11,15 +11,12 @@ const tokens = (s: string) =>
 	(s.match(/\x60[^\x60\n]+\x60|\$\$[\s\S]*?\$\$|\$(?!\d{1,3},\d{3})[^$\n]+\$/g) ?? []).sort();
 const widgets = (s: string) => s.match(/data-widget="[^"]+"/g) ?? [];
 
-describe('Math and Data Science V8 localization', () => {
+describe('TrenTorch full 2040-question Simplified Chinese localization', () => {
 	const md = new Marked(markdownMath({ throwOnError: true }));
 
-	it('covers both courses and leaves other questions in English', () => {
-		const ids = [...questionsById.values()]
-			.filter((q) => q.root === 'mathematics' || q.root === 'data-science')
-			.map((q) => q.id)
-			.sort();
-		expect(ids).toHaveLength(199);
+	it('covers every question in the curriculum catalogue', () => {
+		const ids = [...questionsById.values()].map((q) => q.id).sort();
+		expect(ids).toHaveLength(2040);
 		expect(Object.keys(titles).sort()).toEqual(ids);
 		expect(Object.keys(translations).sort()).toEqual(ids);
 		expect(translatedLesson('unknown')).toBeNull();
@@ -39,6 +36,10 @@ describe('Math and Data Science V8 localization', () => {
 				.sort()
 		).toEqual(['descriptionMarkdown', 'explanationMarkdown', 'goal', 'theoryMarkdown']);
 		for (const part of ['descriptionMarkdown', 'theoryMarkdown', 'explanationMarkdown'] as const) {
+			if (!english[part]) {
+				expect(zh[part], id).toBe('');
+				continue;
+			}
 			expect(zh[part], id).toMatch(/[\u4e00-\u9fff]/);
 			expect(tokens(zh[part]), id).toEqual(tokens(english[part] ?? ''));
 			const html = md.parse(zh[part], { async: false });
