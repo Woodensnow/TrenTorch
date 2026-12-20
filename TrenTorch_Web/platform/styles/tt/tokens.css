@@ -167,17 +167,52 @@ html[data-theme='dark'] .f-cover {
 	outline: 2px solid var(--ultra);
 	outline-offset: 2px;
 }
+@property --tt-night-phase {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
 .theme-t svg {
-	width: 17px;
-	height: 17px;
+	width: 21px;
+	height: 21px;
 	pointer-events: none;
+	/* Hold totality between the two passes of the shadow. */
+	--cover: clamp(0, calc(var(--tt-night-phase) / 0.37), 1);
+	--reveal: clamp(0, calc((var(--tt-night-phase) - 0.63) / 0.37), 1);
+	color: color-mix(in srgb, currentColor, #f3a11b calc(78% * (1 - var(--reveal))));
 }
-.theme-t .moon,
-html[data-theme='dark'] .theme-t .sun {
-	display: none;
+html[data-theme='dark'] .theme-t svg {
+	--tt-night-phase: 1;
 }
-html[data-theme='dark'] .theme-t .moon {
-	display: block;
+@media (prefers-reduced-motion: no-preference) {
+	.theme-t svg {
+		transition: --tt-night-phase 1.2s ease-in-out;
+	}
+}
+.theme-t .rays,
+.theme-t .celestial-disc,
+.theme-t .stars {
+	transform-origin: 12px 12px;
+}
+.theme-t .rays {
+	opacity: calc(1 - var(--cover));
+	transform: rotate(calc(35deg * var(--cover)));
+}
+.theme-t .celestial-disc {
+	transform: scale(calc(0.64 + 0.36 * var(--cover)));
+}
+.theme-t .shadow-disc {
+	transform: translate(
+		calc(-18px * (1 - var(--cover)) + 4.8px * var(--reveal)),
+		calc(-4.5px * var(--reveal))
+	);
+}
+.theme-t .corona {
+	opacity: clamp(0, calc(4 * (var(--cover) - 0.75 - var(--reveal))), 1);
+}
+.theme-t .stars {
+	opacity: var(--reveal);
+	transform: scale(calc(0.6 + 0.4 * var(--reveal)));
 }
 /* dark mode: surfaces that are dark on purpose stay dark; black logo files are inverted to read on the dark ground */
 html[data-theme='dark'] .q-lead {

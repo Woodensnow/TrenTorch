@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr, questionTitle } from '$data/i18n/locale.svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
@@ -80,7 +81,7 @@
 	     has no click handler at all. -->
 	<SolvedMark
 		{isSolved}
-		questionTitle={question.title}
+		questionTitle={questionTitle(question.slug, question.title)}
 		class="cursor-not-allowed"
 		title={isSolved
 			? 'Solved: passed every test on Submit'
@@ -97,19 +98,20 @@
 		<span
 			class="flex min-w-0 items-center gap-2 {isSolved ? 'text-muted-foreground line-through' : ''}"
 		>
-			<span class="truncate">{question.title}</span>
+			<span class="truncate">{questionTitle(question.slug, question.title)}</span>
 			{#each tags as tag (tag)}
 				<span
 					class="shrink-0 rounded-sm border border-border px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground"
-					>{tag}</span
 				>
+					{tr(tag)}
+				</span>
 			{/each}
 			{#if isAttempted}
 				<span
 					class="inline-flex shrink-0 items-center rounded-sm border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] leading-none text-amber-600 dark:text-amber-400"
-					title="You've submitted an attempt at this question"
+					title={tr("You've submitted an attempt at this question")}
 				>
-					Attempted
+					{tr('Attempted')}
 				</span>
 			{/if}
 		</span>
@@ -122,8 +124,10 @@
 				<span
 					class="rounded-sm bg-secondary/60 px-2.5 py-1 font-mono text-xs text-muted-foreground {wrap
 						? 'sm:whitespace-nowrap'
-						: 'whitespace-nowrap'}">{meta}</span
+						: 'whitespace-nowrap'}"
 				>
+					{meta}
+				</span>
 			{/if}
 			<DifficultyBadge difficulty={question.difficulty} />
 		</span>

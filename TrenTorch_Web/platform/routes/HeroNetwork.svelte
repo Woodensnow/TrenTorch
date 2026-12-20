@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, tr } from '$data/i18n/locale.svelte';
 	import { onMount } from 'svelte';
 
 	// A small network drawn as four columns of dots. Every dot feeds three dots in the next column.
@@ -128,12 +129,17 @@
 <figure
 	class="hn"
 	bind:this={host}
-	aria-label="Interactive neural network. Point at any neuron to see which neurons it feeds and which feed it."
+	aria-label={tr(
+		'Interactive neural network. Point at any neuron to see which neurons it feeds and which feed it.'
+	)}
 >
 	<div class="hn-top">
-		<span class="hn-pass" aria-live="polite">
-			forward pass · neuron {lead.r + 1} → {LAYERS[lead.c].name}
-			<em>reaches {fedCount} of {N} outputs</em>
+		<span class="hn-pass" translate="no" aria-live="polite">
+			{locale.zh ? '前向传播 · 神经元' : 'forward pass · neuron'}
+			{lead.r + 1} → {tr(LAYERS[lead.c].name)}
+			<em>
+				{#if locale.zh}连接 {fedCount} / {N} 个输出{:else}reaches {fedCount} of {N} outputs{/if}
+			</em>
 		</span>
 		<span class="hn-eq" aria-hidden="true">
 			softmax(<i>QK</i><sup>⊤</sup> / √<i>d</i>) <i>V</i>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { Terminal, Trash2, Copy, Check } from '@lucide/svelte';
 	import type { PreviewFigure, SubmissionResult } from '$data/curriculum/types';
 	import PlotlyFigure from './PlotlyFigure.svelte';
@@ -36,13 +37,13 @@
 	<div class="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
 		<div class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
 			<Terminal class="size-3.5" />
-			<span>Output</span>
+			<span>{tr('Output')}</span>
 		</div>
 		<div class="flex items-center gap-1">
 			<button
 				type="button"
 				class="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-				title="Copy Output"
+				title={tr('Copy Output')}
 				onclick={copyOutput}
 			>
 				{#if copied}
@@ -54,7 +55,7 @@
 			<button
 				type="button"
 				class="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-				title="Clear Console"
+				title={tr('Clear Console')}
 				onclick={onClear}
 			>
 				<Trash2 class="size-3.5" />
@@ -80,7 +81,7 @@
 								? 'Python syntax error. The tests could not start.'
 								: 'Execution error. The tests could not start.'}
 					{:else if results.totalTests === 0}
-						No tests ran.
+						{tr('No tests ran.')}
 					{:else if results.failedTests > 0}
 						{results.passedTests}/{results.totalTests} checks passed; {results.failedTests} failed.
 					{:else}
@@ -92,10 +93,10 @@
 					<pre class="mt-2 whitespace-pre-wrap">{results.error}</pre>
 				{:else if results.failedTests > 0}
 					<p class="mt-1 text-xs text-muted-foreground">
-						Open the Test result tab for the details.
+						{tr('Open the Test result tab for the details.')}
 					</p>
 				{:else if results.totalTests === 0}
-					<p class="mt-1">The test runner did not find any checks for this question.</p>
+					<p class="mt-1">{tr('The test runner did not find any checks for this question.')}</p>
 				{/if}
 			</section>
 		{/if}
@@ -121,7 +122,7 @@
 					: 'text-foreground/80'}">{output}</pre>
 		{:else if figures.length === 0}
 			<div class="flex h-full items-center justify-center text-muted-foreground">
-				Run your code (Shift+Enter) to see its output here
+				{tr('Run your code (Shift+Enter) to see its output here')}
 			</div>
 		{/if}
 	</div>

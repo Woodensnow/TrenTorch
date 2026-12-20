@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { ArrowRight, Check, Clock } from '@lucide/svelte';
@@ -34,18 +35,20 @@
 						href: resolve('/ide/[id]?src=potd', { id: question.slug })
 					}}
 				/>
-				<span class="font-mono text-xs text-muted-foreground">potd / {track.name}</span>
+				<span class="font-mono text-xs text-muted-foreground">potd / {tr(track.name)}</span>
 			</div>
 			<DifficultyBadge difficulty={question.difficulty} />
 		</div>
 
 		<div class="px-5 pt-6 pb-5 sm:px-7">
-			<p class="mb-2 font-mono text-xs tracking-wider text-primary uppercase">Today's problem</p>
+			<p class="mb-2 font-mono text-xs tracking-wider text-primary uppercase">
+				{tr("Today's problem")}
+			</p>
 			<h2
 				id="potd-today"
 				class="font-mono text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl"
 			>
-				{question.title}
+				{tr(question.title)}
 			</h2>
 			{#if question.topics.length}
 				<ul class="mt-4 flex flex-wrap gap-2" aria-label="Topics">
@@ -74,9 +77,9 @@
 			>
 				{#if isSolved}
 					<Check class="size-4" aria-hidden="true" />
-					Solved. Open it again
+					{tr('Solved. Open it again')}
 				{:else}
-					Solve
+					{tr('Solve')}
 					<ArrowRight class="size-4" aria-hidden="true" />
 				{/if}
 			</a>

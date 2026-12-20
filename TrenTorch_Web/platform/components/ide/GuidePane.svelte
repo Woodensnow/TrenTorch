@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { TranslatedLesson } from '$data/i18n/lessons.server';
+	import { locale, tr, questionTitle } from '$data/i18n/locale.svelte';
 	import { marked } from 'marked';
 	import { markdownMath } from '$processes/markdown/markdown-math';
 	import { tick } from 'svelte';
@@ -52,13 +54,15 @@
 
 	let {
 		content,
+		translation = null,
 		isCompleted = false,
 		visibleTabs = ['description', 'theory', 'solution'],
 		initialTab = 'description',
 		companies = undefined,
 		language = 'python'
-	} = $props<{
+	}: {
 		content: QuestionContent;
+		translation?: TranslatedLesson | null;
 		isCompleted?: boolean;
 		/** Which guide tabs to offer for this question -- the ide/[id] page
 		 * narrows this for Problem of the Day questions (today's: just
@@ -73,7 +77,7 @@
 		/** The language the student has picked in the editor; the Solution tab opens in it when
 		 * the question has a solution in that language (DSA sheet only). */
 		language?: string;
-	}>();
+	} = $props();
 
 	let relatedModuleHref = $derived.by(() => {
 		const relatedModule = content.metadata.relatedModule;
@@ -108,20 +112,22 @@
 	let theoryContainer: HTMLElement | undefined = $state();
 	let generatedVisualizerRoot: HTMLDivElement | undefined = $state();
 
+	let lesson = $derived(locale.zh ? translation : null);
 	let descriptionParts = $derived.by(() => {
-		const constraintsHeading = /^#{1,6}\s+constraints\b.*$/im.exec(content.descriptionMarkdown);
+		const description = lesson?.descriptionMarkdown ?? content.descriptionMarkdown;
+		const constraintsHeading = /^#{1,6}\s+(?:constraints\b|实现要求|要求).*$/im.exec(description);
 		return constraintsHeading
 			? {
-					before: content.descriptionMarkdown.slice(0, constraintsHeading.index),
-					constraints: content.descriptionMarkdown.slice(constraintsHeading.index)
+					before: description.slice(0, constraintsHeading.index),
+					constraints: description.slice(constraintsHeading.index)
 				}
-			: { before: content.descriptionMarkdown, constraints: '' };
+			: { before: description, constraints: '' };
 	});
 	let descriptionBeforeConstraintsHtml = $derived(toSafeHtml(descriptionParts.before));
 	let constraintsHtml = $derived(
 		descriptionParts.constraints ? toSafeHtml(descriptionParts.constraints) : ''
 	);
-	let theoryHtml = $derived(toSafeHtml(content.theoryMarkdown));
+	let theoryHtml = $derived(toSafeHtml(lesson?.theoryMarkdown ?? content.theoryMarkdown));
 	// A question that merges several topics embeds one placeholder per
 	// visualizer, `<div data-widget="<id>">`, in its Theory markdown, so each
 	// part keeps its own interactive demo. Questions that declare a single
@@ -186,7 +192,9 @@
 		)
 	);
 	let explanationHtml = $derived(
-		content.explanationMarkdown ? toSafeHtml(content.explanationMarkdown) : ''
+		content.explanationMarkdown
+			? toSafeHtml(lesson?.explanationMarkdown ?? content.explanationMarkdown)
+			: ''
 	);
 
 	const tabs = [
@@ -467,7 +475,7 @@
 		class="flex w-[76px] shrink-0 flex-col items-center gap-1 border-r border-border bg-secondary py-2"
 		role="tablist"
 		aria-orientation="vertical"
-		aria-label="Question sections"
+		aria-label={tr('Question sections')}
 	>
 		{#each tabs as tab (tab.id)}
 			{#if tab.id === 'hints' ? Boolean(content.metadata.hints?.length) : visibleTabs.includes(tab.id)}
@@ -475,8 +483,8 @@
 					type="button"
 					role="tab"
 					aria-selected={activeTab === tab.id}
-					aria-label={tab.label}
-					title={tab.label}
+					aria-label={tr(tab.label)}
+					title={tr(tab.label)}
 					class="rail-tab relative flex h-12 w-[66px] flex-col items-center justify-center gap-0.5 rounded-md transition-colors {activeTab ===
 					tab.id
 						? 'rail-active bg-muted text-foreground'
@@ -486,7 +494,7 @@
 					<tab.icon class="size-[17px]" />
 					<!-- Named on the button itself: icons alone read as "the Theory and Solution tabs are missing". -->
 					<span class="text-[10px] leading-none font-medium">
-						{tab.label}{#if tab.id === 'hints' && hintsShown > 0}&nbsp;{hintsShown}/{content
+						{tr(tab.label)}{#if tab.id === 'hints' && hintsShown > 0}&nbsp;{hintsShown}/{content
 								.metadata.hints?.length}{/if}
 					</span>
 				</button>
@@ -503,14 +511,14 @@
 					style="font-family: var(--font-serif); font-weight: 400;"
 					class="text-[clamp(26px,2.5vw,34px)] leading-[1.12] tracking-[-0.02em] text-foreground"
 				>
-					{content.metadata.title}
+					{questionTitle(content.id, content.metadata.title)}
 				</h1>
 				{#if isCompleted}
 					<span
 						class="mt-1.5 inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-(--ide-ok)"
 					>
 						<CheckCircle2 class="size-4" />
-						Solved
+						{tr('Solved')}
 					</span>
 				{/if}
 			</div>
@@ -521,7 +529,7 @@
 				>
 					<span class="size-1.5 rounded-full" style:background={meter.color} aria-hidden="true"
 					></span>
-					{content.metadata.difficulty}
+					{tr(content.metadata.difficulty)}
 				</span>
 				{#if companies}
 					<CompaniesBadge {companies} />
@@ -530,6 +538,11 @@
 		</div>
 
 		{#if activeTab === 'description'}
+			{#if lesson?.goal}
+				<p class="mb-5 rounded-md border border-border bg-secondary/40 px-4 py-3 text-sm leading-relaxed">
+					{lesson.goal}
+				</p>
+			{/if}
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<div class="question-prose ide-prose">{@html descriptionBeforeConstraintsHtml}</div>
 			{#if content.metadata.theoryLinks?.length}
@@ -537,7 +550,8 @@
 					<p
 						class="mb-1.5 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
 					>
-						<BookOpen class="size-3.5" /> Theory for this problem
+						<BookOpen class="size-3.5" />
+						{tr('Theory for this problem')}
 					</p>
 					<ul class="space-y-1">
 						{#each content.metadata.theoryLinks as l (l.anchor + l.step)}
@@ -562,9 +576,11 @@
 					class="interactive-visualizer-cta"
 					onclick={openInteractiveVisualizer}
 				>
-					<span class="interactive-visualizer-cta-kicker">Try it live</span>
-					<span class="interactive-visualizer-cta-copy"> Explore the idea interactively </span>
-					<span class="interactive-visualizer-cta-action">Open in Theory →</span>
+					<span class="interactive-visualizer-cta-kicker">{tr('Try it live')}</span>
+					<span class="interactive-visualizer-cta-copy">
+						{tr('Explore the idea interactively')}
+					</span>
+					<span class="interactive-visualizer-cta-action">{tr('Open in Theory →')}</span>
 				</button>
 			{/if}
 			{#if constraintsHtml}
@@ -574,7 +590,7 @@
 			{#if theoryHref && !content.metadata.theoryLinks?.length}
 				<div class="mt-8 border-t border-border pt-5">
 					<h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-						Theory
+						{tr('Theory')}
 					</h2>
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- already passed through resolve() in theoryHref -->
 					<a
@@ -582,7 +598,7 @@
 						class="inline-flex items-center gap-2 text-sm text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground/50"
 					>
 						<BookOpen class="size-4 text-muted-foreground" />
-						Go to Theory
+						{tr('Go to Theory')}
 					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</div>
@@ -590,12 +606,12 @@
 			{#if content.metadata.tags.length}
 				<div class="mt-8 border-t border-border pt-5">
 					<h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-						Keywords
+						{tr('Keywords')}
 					</h2>
 					<div class="flex flex-wrap gap-2">
 						{#each content.metadata.tags as tag (tag)}
 							<span class="rounded bg-muted px-2 py-1 font-mono text-[11px] text-muted-foreground">
-								{tag}
+								{tr(tag)}
 							</span>
 						{/each}
 					</div>
@@ -604,7 +620,7 @@
 			{#if content.metadata.references?.length}
 				<div class="mt-8 border-t border-border pt-5">
 					<h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-						References
+						{tr('References')}
 					</h2>
 					<ul class="flex flex-col gap-2">
 						{#each content.metadata.references as ref (ref.url)}
@@ -646,7 +662,7 @@
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/if}
 				<Button variant="outline" size="sm" onclick={() => (reportBugOpen = true)}>
-					Report a bug
+					{tr('Report a bug')}
 				</Button>
 			</div>
 			<ReportBugDialog
@@ -664,7 +680,7 @@
 			</div>
 		{:else if activeTab === 'hints'}
 			<p class="mb-4 text-sm text-muted-foreground">
-				Take only as many as you need. Each one gives away a little more.
+				{tr('Take only as many as you need. Each one gives away a little more.')}
 			</p>
 			<div class="space-y-3">
 				{#each content.metadata.hints?.slice(0, hintsShown) ?? [] as hint, index (index)}
@@ -672,10 +688,15 @@
 						class="rounded-md border border-border bg-secondary px-4 py-3 text-sm leading-relaxed"
 					>
 						<span class="text-xs font-semibold text-muted-foreground">
-							Hint {index + 1} of {content.metadata.hints?.length}
+							{locale.zh ? '提示' : 'Hint'}
+							{index + 1}
+							{locale.zh ? '/' : 'of'}
+							{content.metadata.hints?.length}
 						</span>
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						<p class="question-prose ide-prose mt-1 font-normal">{@html toSafeInline(hint)}</p>
+						<p class="question-prose ide-prose mt-1 font-normal">
+							{@html toSafeInline(lesson?.hints?.[index] ?? hint)}
+						</p>
 					</div>
 				{/each}
 				{#if hintsShown < (content.metadata.hints?.length ?? 0)}
@@ -684,26 +705,27 @@
 						class="rounded-md bg-muted px-3.5 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-foreground/15"
 						onclick={() => (hintsShown += 1)}
 					>
-						Show hint {hintsShown + 1}
+						{locale.zh ? '查看提示' : 'Show hint'}
+						{hintsShown + 1}
 					</button>
 				{/if}
 			</div>
 		{:else if activeTab === 'solution' && !showSolution}
 			<div class="flex flex-col items-center justify-center gap-3 py-16 text-center">
 				<p class="max-w-xs text-xs text-muted-foreground">
-					Stuck is part of it. Try a hint first; the solution will still be here.
+					{tr('Stuck is part of it. Try a hint first; the solution will still be here.')}
 				</p>
 				<button
 					type="button"
 					class="rounded-md bg-muted px-3.5 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-foreground/15"
 					onclick={() => (showSolution = true)}
 				>
-					Show the solution
+					{tr('Show the solution')}
 				</button>
 			</div>
 		{:else if activeTab === 'solution'}
 			{#if solutionLanguages.length > 1}
-				<div class="mb-2 flex flex-wrap gap-1" role="tablist" aria-label="Solution language">
+				<div class="mb-2 flex flex-wrap gap-1" role="tablist" aria-label={tr('Solution language')}>
 					{#each solutionLanguages as option (option.id)}
 						<button
 							type="button"
@@ -728,7 +750,7 @@
 			{#if explanationHtml}
 				<div class="mt-6 border-t border-border pt-5">
 					<h2 class="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-						Why it's written this way
+						{tr("Why it's written this way")}
 					</h2>
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 					<div class="question-prose ide-prose">{@html explanationHtml}</div>

@@ -219,7 +219,88 @@ select {
 .bar {
 	view-transition-name: site-bar;
 }
+.theme-fold {
+	display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
+	/* Turn the header with the page, keeping the live eclipse above the fold. */
+	html[data-theme-turn] .bar {
+		view-transition-name: none;
+	}
+	html[data-theme-turn] .theme-t {
+		view-transition-name: theme-control;
+	}
+	html[data-theme-turn] .theme-fold {
+		display: block;
+		position: fixed;
+		inset: 0 auto auto 0;
+		width: 12vw;
+		height: 100vh;
+		pointer-events: none;
+		view-transition-name: theme-fold;
+	}
+	html[data-theme-turn]::view-transition {
+		pointer-events: none;
+		overflow: hidden;
+	}
+	html[data-theme-turn]::view-transition-group(theme-control) {
+		z-index: 3;
+	}
+	html[data-theme-turn]::view-transition-old(theme-control) {
+		display: none;
+	}
+	html[data-theme-turn]::view-transition-new(theme-control),
+	html[data-theme-turn]::view-transition-old(root),
+	html[data-theme-turn]::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	/* The light sheet always sits on top. Its edge and shadow move together. */
+	html[data-theme-turn='dark']::view-transition-old(root),
+	html[data-theme-turn='light']::view-transition-new(root) {
+		z-index: 1;
+		animation: tt-turn-sheet 1.2s ease-in-out both;
+	}
+	html[data-theme-turn]::view-transition-group(theme-fold) {
+		z-index: 2;
+		margin-left: -6vw;
+		transform-origin: center;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgb(35 26 10 / 9%) 31%,
+			rgb(255 255 255 / 55%) 43%,
+			rgb(255 255 255 / 90%) 49%,
+			rgb(0 0 0 / 38%) 50%,
+			transparent 100%
+		);
+		animation: tt-turn-fold 1.2s ease-in-out both;
+	}
+	html[data-theme-turn='light']::view-transition-new(root),
+	html[data-theme-turn='light']::view-transition-group(theme-fold) {
+		animation-direction: reverse;
+	}
+	@keyframes tt-turn-sheet {
+		from {
+			clip-path: polygon(0 0, calc(100% + 14vh) 0, 100% 100%, 0 100%);
+		}
+		to {
+			clip-path: polygon(0 0, 0 0, -14vh 100%, 0 100%);
+		}
+	}
+	@keyframes tt-turn-fold {
+		from {
+			opacity: 0;
+			transform: translateX(calc(100vw + 7vh)) skewX(-7.97deg);
+		}
+		10%, 90% {
+			opacity: 1;
+		}
+		to {
+			opacity: 0;
+			transform: translateX(-7vh) skewX(-7.97deg);
+		}
+	}
 	::view-transition-old(root) {
 		animation: tt-vt-out 160ms ease both;
 	}

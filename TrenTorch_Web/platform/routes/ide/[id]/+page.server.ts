@@ -1,3 +1,4 @@
+import { translatedLesson } from '$data/i18n/lessons.server';
 import { loadIdeContent } from '$processes/ide-content/load-ide-content';
 import { getAdjacentQuestionIds } from '$processes/ide-content/get-adjacent-question-ids';
 import {
@@ -77,6 +78,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	}
 	return {
 		content,
+		translation: content ? translatedLesson(params.id) : null,
 		id: params.id,
 		prevId,
 		nextId,

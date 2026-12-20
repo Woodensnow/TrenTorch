@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { initLocale, tr } from '$data/i18n/locale.svelte';
 	import './layout.css';
 	import 'katex/dist/katex.min.css';
 	import { page } from '$app/state';
@@ -11,6 +13,7 @@
 	import AfterSignInRedirect from '$components/AfterSignInRedirect.svelte';
 
 	let { children } = $props();
+	onMount(initLocale);
 
 	// The full footer (links, licence, signup-domain disclaimer) lives only on
 	// the landing page, which renders its own; other pages end with the content.
@@ -50,7 +53,7 @@
      content at a readable width via the shared .container class instead. -->
 <div class="relative flex min-h-screen flex-col">
 	{#if showNavbar}
-		<a class="skip" href="#main">Skip to content</a>
+		<a class="skip" href="#main">{tr('Skip to content')}</a>
 		<Navbar />
 	{/if}
 	<div class="w-full flex-1">

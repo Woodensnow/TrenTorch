@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { Badge } from '$components/ui/badge';
 	import type { Difficulty } from '$data/questions';
 	import type { ProblemsetDifficulty } from '$data/problemset';
@@ -21,5 +22,5 @@
 </script>
 
 <Badge variant="outline" class="font-mono text-xs {colorClass[difficulty]}">
-	{difficulty}
+	{tr(difficulty)}
 </Badge>

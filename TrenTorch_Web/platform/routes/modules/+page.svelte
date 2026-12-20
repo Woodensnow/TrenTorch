@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, tr } from '$data/i18n/locale.svelte';
 	import { resolve } from '$app/paths';
 	import SEO from '$components/SEO.svelte';
 	import { aiSystemsParts, domains, inferencePart, type DomainId } from '$data/domains';
@@ -64,8 +65,8 @@
 
 <main id="main" class="hub">
 	<header class="hub-h">
-		<span class="label"><span class="sq" aria-hidden="true"></span>Curriculum</span>
-		<h1>Pick where to start.</h1>
+		<span class="label"><span class="sq" aria-hidden="true"></span>{tr('Curriculum')}</span>
+		<h1>{tr('Pick where to start.')}</h1>
 	</header>
 
 	<div class="folders hub-f">
@@ -83,19 +84,27 @@
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- static SVG from our own library -->
 					{@html cover}
 					<div class="f-meta">
-						<b>{domain.title}</b>
-						<span>{domain.blurb}</span>
+						<b>{tr(domain.title)}</b>
+						<span>{tr(domain.blurb)}</span>
 						{#if FOLDER_TOPICS[domain.id]}
-							<ul class="f-topics" aria-label="Includes">
+							<ul class="f-topics" aria-label={tr('Includes')}>
 								{#each FOLDER_TOPICS[domain.id] ?? [] as topic (topic)}
-									<li>{topic}</li>
+									<li>{tr(topic)}</li>
 								{/each}
 							</ul>
 						{/if}
 						{#if metaLine[domain.id]}
-							<em class="open">{metaLine[domain.id]}</em>
+							<em class="open">
+								{locale.zh
+									? metaLine[domain.id]
+											?.replace(' subjects', ' 个主题')
+											.replace(' chapters', ' 章')
+											.replace(' problems', ' 道题')
+											.replace(' papers', ' 篇论文')
+									: metaLine[domain.id]}
+							</em>
 						{/if}
-						<span class="f-more" aria-hidden="true">Show all topics<i>→</i></span>
+						<span class="f-more" aria-hidden="true">{tr('Show all topics')}<i>→</i></span>
 					</div>
 				</a>
 			{:else}
@@ -104,23 +113,23 @@
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- static SVG from our own library -->
 					{@html cover}
 					<div class="f-meta">
-						<b>{domain.title}</b>
-						<span>{domain.blurb}</span>
-						<em class="soon">Being written</em>
+						<b>{tr(domain.title)}</b>
+						<span>{tr(domain.blurb)}</span>
+						<em class="soon">{tr('Being written')}</em>
 					</div>
 				</div>
 			{/if}
 		{/each}
 	</div>
 
-	<nav class="hub-jump" aria-label="Jump to an ML subject">
-		<span class="label">ML</span>
+	<nav class="hub-jump" aria-label={tr('Jump to an ML subject')}>
+		<span class="label">{tr('ML')}</span>
 		{#each aiSubjects as subj (subj.slug)}
 			<a
 				href={resolve('/modules/aisys/[subject]', { subject: subj.slug })}
 				onclick={gateBehindSignIn}
 			>
-				{subj.title}
+				{tr(subj.title)}
 			</a>
 		{/each}
 	</nav>

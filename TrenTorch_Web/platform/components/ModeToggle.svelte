@@ -1,7 +1,16 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { onMount } from 'svelte';
 
 	let dark = $state(false);
+	const maskId = $props.id();
+	let turn: ViewTransition | undefined;
+
+	function stopTurn() {
+		turn?.skipTransition();
+		turn = undefined;
+		delete document.documentElement.dataset.themeTurn;
+	}
 
 	function applyTheme(nextDark: boolean) {
 		dark = nextDark;
@@ -29,18 +38,36 @@
 		applyTheme(readTheme());
 		const onStorage = (event: StorageEvent) => {
 			if (event.key !== 'theme') return;
+			stopTurn();
 			applyTheme(event.newValue === 'dark');
 		};
 		window.addEventListener('storage', onStorage);
-		return () => window.removeEventListener('storage', onStorage);
+		return () => {
+			window.removeEventListener('storage', onStorage);
+			if (turn) {
+				stopTurn();
+				applyTheme(dark);
+			}
+		};
 	});
 
 	function toggle() {
-		const nextDark = !(
-			document.documentElement.dataset.theme === 'dark' ||
-			document.documentElement.classList.contains('dark')
-		);
-		applyTheme(nextDark);
+		const nextDark = !dark;
+		stopTurn();
+		if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			applyTheme(nextDark);
+		} else {
+			dark = nextDark;
+			document.documentElement.dataset.themeTurn = nextDark ? 'dark' : 'light';
+			const current = document.startViewTransition(() => {
+				// A second click may have superseded this snapshot.
+				if (turn === current) applyTheme(nextDark);
+			});
+			turn = current;
+			void current.finished.then(() => {
+				if (turn === current) stopTurn();
+			});
+		}
 		try {
 			localStorage.setItem('theme', nextDark ? 'dark' : 'light');
 		} catch {
@@ -53,24 +80,35 @@
 	type="button"
 	class="theme-t"
 	aria-pressed={dark}
-	aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-	title={dark ? 'Light mode' : 'Dark mode'}
+	aria-label={dark ? tr('Switch to light mode') : tr('Switch to dark mode')}
+	title={dark ? tr('Light mode') : tr('Dark mode')}
 	onclick={toggle}
 >
-	<svg class="sun" viewBox="0 0 20 20" aria-hidden="true">
-		<circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5" /><path
-			d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"
+	<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+		<defs>
+			<mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+				<rect width="24" height="24" fill="white" />
+				<circle class="shadow-disc" cx="12" cy="12" r="8.5" fill="black" />
+			</mask>
+		</defs>
+		<path
+			class="rays"
+			d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8m-14.8 0 1.8-1.8M17.6 6.4l1.8-1.8"
 			stroke="currentColor"
-			stroke-width="1.5"
+			stroke-width="2"
 			stroke-linecap="round"
 		/>
-	</svg><svg class="moon" viewBox="0 0 20 20" aria-hidden="true">
+		<g class="celestial-disc">
+			<circle cx="12" cy="12" r="8.5" mask={'url(#' + maskId + ')'} />
+			<g class="corona" fill="none" stroke="currentColor">
+				<circle cx="12" cy="12" r="8.5" stroke-width="1.8" />
+				<circle cx="12" cy="12" r="9.2" stroke-width="4" opacity=".22" />
+			</g>
+		</g>
 		<path
-			d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="1.5"
-			stroke-linejoin="round"
+			class="stars"
+			d="M16.5 2.5l1 3.2 3.2 1-3.2 1-1 3.2-1-3.2-3.2-1 3.2-1zM20 10l.6 1.9 1.9.6-1.9.6L20 15l-.6-1.9-1.9-.6 1.9-.6z"
 		/>
 	</svg>
 </button>
+<span class="theme-fold" aria-hidden="true"></span>

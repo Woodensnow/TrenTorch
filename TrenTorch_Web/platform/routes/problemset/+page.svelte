@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, tr } from '$data/i18n/locale.svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { browser } from '$app/env';
@@ -224,6 +225,23 @@
 			companyCasesOnly
 		};
 		let out = filterProblemset(items, baseFilters, solved.slugs, attempted.slugs, pastPotdSlugs);
+		if (locale.zh && searchQuery.trim()) {
+			const query = searchQuery.trim().toLowerCase();
+			const matches = new Set(out);
+			const translated = items.filter(
+				(p) =>
+					tr(p.title).toLowerCase().includes(query) || tr(p.topic).toLowerCase().includes(query)
+			);
+			for (const p of filterProblemset(
+				translated,
+				{ ...baseFilters, query: '' },
+				solved.slugs,
+				attempted.slugs,
+				pastPotdSlugs
+			))
+				matches.add(p);
+			out = items.filter((p) => matches.has(p));
+		}
 		if (selectedTopics.size > 1) {
 			out = out.filter((p) => selectedTopics.has(p.topic));
 		}
@@ -652,20 +670,20 @@
 <main id="main" class="ps">
 	<header class="ps-hero">
 		<div class="ps-hl">
-			<span class="label">Practice</span>
-			<h1>Problemset</h1>
+			<span class="label">{tr('Practice')}</span>
+			<h1>{tr('Problemset')}</h1>
 			<dl class="ps-stats">
 				<div>
 					<dd>{corePool.length}</dd>
-					<dt>Problems</dt>
+					<dt>{tr('Problems')}</dt>
 				</div>
 				<div>
 					<dd>{allModules.length}</dd>
-					<dt>Domains</dt>
+					<dt>{tr('Domains')}</dt>
 				</div>
 				<div>
 					<dd>{totalSolved}</dd>
-					<dt>Completed</dt>
+					<dt>{tr('Completed')}</dt>
 				</div>
 			</dl>
 			{#if todaysPotd}
@@ -681,19 +699,23 @@
 							? `${todaysPotd.question.companies.names[0]} speed-run`
 							: 'Daily speed-run'}
 					</span>
-					<span class="sr-clock" aria-label="Time left today">{countdown.time || '--:--:--'}</span>
+					<span class="sr-clock" aria-label={tr('Time left today')}>
+						{countdown.time || '--:--:--'}
+					</span>
 					<span class="sr-go">
-						Try now
+						{tr('Try now')}
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- static icon -->
 						{@html DIAG_ARROW}
 					</span>
 				</a>
 			{:else}
 				<a class="sr-p" href={resolve('/potd')} onclick={gateBehindSignIn}>
-					<span class="sr-tag"><i></i>Daily speed-run</span>
-					<span class="sr-clock" aria-label="Time left today">{countdown.time || '--:--:--'}</span>
+					<span class="sr-tag"><i></i>{tr('Daily speed-run')}</span>
+					<span class="sr-clock" aria-label={tr('Time left today')}>
+						{countdown.time || '--:--:--'}
+					</span>
 					<span class="sr-go">
-						Try now
+						{tr('Try now')}
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- static icon -->
 						{@html DIAG_ARROW}
 					</span>
@@ -703,14 +725,16 @@
 		<figure class="ps-viz" bind:this={vizFigEl}>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- static SVG from our own library -->
 			{@html psStackSvg}
-			<figcaption>Point at a layer. Click the bowl to drop the ball somewhere else.</figcaption>
+			<figcaption>
+				{tr('Point at a layer. Click the bowl to drop the ball somewhere else.')}
+			</figcaption>
 		</figure>
 	</header>
 
 	<div class="ps-body" class:col={domainsCollapsed}>
-		<aside class="dom" aria-label="Domains">
+		<aside class="dom" aria-label={tr('Domains')}>
 			<div class="dom-h">
-				<span class="label">Domains · <b>{allModules.length}</b></span>
+				<span class="label">{tr('Domains ·')} <b>{allModules.length}</b></span>
 				<button
 					type="button"
 					class="ib dom-t"
@@ -741,7 +765,7 @@
 					type="button"
 					class="dm"
 					aria-pressed={selectedModuleId === ''}
-					title="All problems"
+					title={tr('All problems')}
 					onclick={() => updateFilter(() => (selectedModuleId = ''))}
 				>
 					<svg
@@ -758,7 +782,7 @@
 						<rect x="3" y="11.5" width="5.5" height="5.5" rx="1" />
 						<rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1" />
 					</svg>
-					<span>All problems</span>
+					<span>{tr('All problems')}</span>
 					<i>{allPoolCount}</i>
 				</button>
 				{#each allModules as mod (mod.id)}
@@ -771,7 +795,7 @@
 					>
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- static icon -->
 						{@html DOMAIN_ICONS[mod.id] ?? GENERIC_ICON}
-						<span>{mod.title}</span>
+						<span>{tr(mod.title)}</span>
 						<i>{domainCounts.get(mod.id) ?? 0}</i>
 					</button>
 				{/each}
@@ -792,7 +816,7 @@
 				</div>
 				<div class="pl-prog">
 					<div>
-						<span><b>{scopeSolved}</b> / <span>{scopeProblems.length}</span> solved</span>
+						<span><b>{scopeSolved}</b> / <span>{scopeProblems.length}</span> {tr('solved')}</span>
 						<span>{scopePct}%</span>
 					</div>
 					<i><b style="width:{Math.max(scopePct, scopeSolved ? 2 : 0)}%"></b></i>
@@ -810,7 +834,7 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					<span class="sr-only">Search problems</span>
+					<span class="sr-only">{tr('Search problems')}</span>
 					<input
 						bind:this={searchInputEl}
 						bind:value={searchQuery}
@@ -819,20 +843,20 @@
 							syncUrl();
 						}}
 						type="search"
-						placeholder="Search problems, topics, companies"
+						placeholder={tr('Search problems, topics, companies')}
 						autocomplete="off"
 						spellcheck="false"
 					/>
 					<kbd>/</kbd>
 				</label>
 
-				<div class="seg" role="group" aria-label="Difficulty">
+				<div class="seg" role="group" aria-label={tr('Difficulty')}>
 					<button
 						type="button"
 						aria-pressed={selectedDifficulty === ''}
 						onclick={() => updateFilter(() => (selectedDifficulty = ''))}
 					>
-						All
+						{tr('All')}
 					</button>
 					{#each DIFFICULTY_OPTIONS as opt (opt.value)}
 						<button
@@ -840,7 +864,7 @@
 							aria-pressed={selectedDifficulty === opt.value}
 							onclick={() => updateFilter(() => (selectedDifficulty = opt.value))}
 						>
-							<i class="lv-{opt.code}"></i>{opt.label}
+							<i class="lv-{opt.code}"></i>{tr(opt.label)}
 						</button>
 					{/each}
 				</div>
@@ -862,14 +886,14 @@
 								stroke-linecap="round"
 							/>
 						</svg>
-						Filters
+						{tr('Filters')}
 						{#if panelFilterCount > 0}
 							<span class="fcount">{panelFilterCount}</span>
 						{/if}
 					</button>
 					<div class="dd-panel fpanel" id="fPanel" hidden={!filterPanelOpen}>
 						<div class="fsec">
-							<span class="flab">Status</span>
+							<span class="flab">{tr('Status')}</span>
 							<div class="fchips">
 								{#each [{ value: 'all' as ProblemsetStatus, label: 'Any' }, { value: 'solved' as ProblemsetStatus, label: 'Solved' }, { value: 'attempted' as ProblemsetStatus, label: 'Attempted' }, { value: 'unsolved' as ProblemsetStatus, label: 'Unsolved' }] as st (st.value)}
 									<button
@@ -878,14 +902,14 @@
 										aria-pressed={selectedStatus === st.value}
 										onclick={() => updateFilter(() => (selectedStatus = st.value))}
 									>
-										{st.label}
+										{tr(st.label)}
 									</button>
 								{/each}
 							</div>
 						</div>
 
 						<div class="fsec">
-							<span class="flab">Topic <i>{allTopics.length}</i></span>
+							<span class="flab">{tr('Topic')} <i>{allTopics.length}</i></span>
 							<input
 								class="fsearch"
 								type="search"
@@ -901,14 +925,14 @@
 										aria-pressed={selectedTopics.has(tp.value)}
 										onclick={() => toggleTopic(tp.value)}
 									>
-										{tp.label}<i>{tp.count}</i>
+										{tr(tp.label)}<i>{tp.count}</i>
 									</button>
 								{/each}
 							</div>
 						</div>
 
 						<div class="fsec">
-							<span class="flab">Company <i>{allCompanies.length}</i></span>
+							<span class="flab">{tr('Company')} <i>{allCompanies.length}</i></span>
 							<input
 								class="fsearch"
 								type="search"
@@ -941,8 +965,8 @@
 							/>
 							<span class="sw" aria-hidden="true"></span>
 							<span>
-								<b>Company case studies</b>
-								<small>Questions written around a company</small>
+								<b>{tr('Company case studies')}</b>
+								<small>{tr('Questions written around a company')}</small>
 							</span>
 						</label>
 
@@ -957,8 +981,8 @@
 							/>
 							<span class="sw" aria-hidden="true"></span>
 							<span>
-								<b>Past Problem of the Day</b>
-								<small>Featured on an earlier day</small>
+								<b>{tr('Past Problem of the Day')}</b>
+								<small>{tr('Featured on an earlier day')}</small>
 							</span>
 						</label>
 
@@ -975,7 +999,7 @@
 										pastPotdOnly = false;
 									})}
 							>
-								Reset
+								{tr('Reset')}
 							</button>
 							<button
 								type="button"
@@ -985,7 +1009,8 @@
 									filterBtnEl?.focus();
 								}}
 							>
-								Show {filteredProblems.length}
+								{locale.zh ? '显示' : 'Show'}
+								{filteredProblems.length}
 								{filteredProblems.length === 1 ? 'problem' : 'problems'}
 							</button>
 						</div>
@@ -998,7 +1023,7 @@
 					<span class="res">{filteredProblems.length} of {allProblems.length}</span>
 					{#each activeChips as chip (`${chip.kind}:${chip.value}`)}
 						<button type="button" class="on-chip" onclick={() => removeChip(chip)}>
-							{chip.label}
+							{tr(chip.label)}
 							<svg viewBox="0 0 16 16" aria-hidden="true">
 								<path
 									d="M4 4l8 8M12 4l-8 8"
@@ -1007,19 +1032,19 @@
 									stroke-linecap="round"
 								/>
 							</svg>
-							<span class="sr-only">Remove filter</span>
+							<span class="sr-only">{tr('Remove filter')}</span>
 						</button>
 					{/each}
-					<button type="button" class="btn-txt" onclick={clearAllFilters}>Clear all</button>
+					<button type="button" class="btn-txt" onclick={clearAllFilters}>{tr('Clear all')}</button>
 				{/if}
 			</div>
 
 			<div class="rows-h" aria-hidden="true">
 				<span></span>
 				<span>#</span>
-				<span>Problem</span>
-				<span>Topic</span>
-				<span>Difficulty</span>
+				<span>{tr('Problem')}</span>
+				<span>{tr('Topic')}</span>
+				<span>{tr('Difficulty')}</span>
 				<span></span>
 			</div>
 
@@ -1043,16 +1068,16 @@
 								</span>
 								<i class="no">{num ? String(num).padStart(3, '0') : '—'}</i>
 								<span class="tt">
-									<span>{problem.title}</span>
+									<span>{tr(problem.title)}</span>
 									{#if problem.caseCompany}
 										<em class="co">{problem.caseCompany}</em>
 									{/if}
 									{#if isPastPotd}
-										<em class="co potd">Past POTD</em>
+										<em class="co potd">{tr('Past POTD')}</em>
 									{/if}
 								</span>
 								<span class="tp"><span>{topicLabel(problem.topic)}</span></span>
-								<span class="lv lv-{dCode}">{problem.difficulty}</span>
+								<span class="lv lv-{dCode}">{tr(problem.difficulty)}</span>
 								<span class="go">
 									<!-- eslint-disable-next-line svelte/no-at-html-tags -- static icon -->
 									{@html ARROW_SVG}
@@ -1066,8 +1091,10 @@
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- static SVG from our own library -->
 					{@html emptyIllSvg}
 					<p>
-						Nothing matches.
-						<button type="button" class="btn-txt" onclick={clearAllFilters}>Clear filters</button>
+						{tr('Nothing matches.')}
+						<button type="button" class="btn-txt" onclick={clearAllFilters}>
+							{tr('Clear filters')}
+						</button>
 					</p>
 				</div>
 			{/if}
@@ -1078,7 +1105,7 @@
 						type="button"
 						class="ib"
 						disabled={safePage <= 1}
-						aria-label="Previous page"
+						aria-label={tr('Previous page')}
 						onclick={() => goPage(-1)}
 					>
 						<svg viewBox="0 0 16 16" aria-hidden="true">
@@ -1092,12 +1119,14 @@
 							/>
 						</svg>
 					</button>
-					<span>Page {safePage} of {totalPages}</span>
+					<span>
+						{#if locale.zh}第 {safePage} 页，共 {totalPages} 页{:else}Page {safePage} of {totalPages}{/if}
+					</span>
 					<button
 						type="button"
 						class="ib"
 						disabled={safePage >= totalPages}
-						aria-label="Next page"
+						aria-label={tr('Next page')}
 						onclick={() => goPage(1)}
 					>
 						<svg viewBox="0 0 16 16" aria-hidden="true">

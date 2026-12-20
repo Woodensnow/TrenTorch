@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import QuestionRow from './QuestionRow.svelte';
 	import type { Part } from '$data/questions';
 
@@ -15,7 +16,7 @@
 	class="overflow-hidden rounded-2xl border border-border [contain-intrinsic-size:auto_600px] [content-visibility:auto]"
 >
 	<div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-		<h3 class="font-mono text-sm font-semibold">{part.title}</h3>
+		<h3 class="font-mono text-sm font-semibold">{tr(part.title)}</h3>
 		<span class="rounded-md bg-secondary/70 px-2 py-0.5 font-mono text-xs text-muted-foreground">
 			{questionCount}
 		</span>

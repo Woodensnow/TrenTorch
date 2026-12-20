@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Fuse from 'fuse.js';
@@ -227,7 +228,7 @@
 
 <main id="main" class="reader cur pp-reader">
 	<aside class="side mini cur-side" aria-label="Track and chapters">
-		<span class="label"><span class="sq" aria-hidden="true"></span>Research Papers</span>
+		<span class="label"><span class="sq" aria-hidden="true"></span>{tr('Research Papers')}</span>
 		<div class="navdd" class:open={switcherOpen} bind:this={switcherEl}>
 			<button
 				type="button"
@@ -237,7 +238,7 @@
 				onclick={toggleSwitcher}
 			>
 				<span class="k">{switcher.code}</span>
-				<span class="t">{switcher.label}</span>
+				<span class="t">{tr(switcher.label)}</span>
 				<svg viewBox="0 0 16 16" aria-hidden="true">
 					<path
 						d="M4 6l4 4 4-4"
@@ -251,9 +252,9 @@
 			</button>
 			<div class="dd-panel" id="subjList" hidden={!switcherOpen}>
 				<div class="dd-head">
-					<b>{switcher.headTitle}</b>
+					<b>{tr(switcher.headTitle)}</b>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved by the builder -->
-					<a href={switcher.allHref}>All tracks</a>
+					<a href={switcher.allHref}>{tr('All tracks')}</a>
 				</div>
 				{#each switcher.groups as group, gi (gi)}
 					<ol class="dd-list">
@@ -266,7 +267,7 @@
 									aria-current={item.current ? 'page' : undefined}
 									onclick={gateBehindSignIn}
 								>
-									<i>{item.code}</i><span>{item.label}</span>
+									<i>{item.code}</i><span>{tr(item.label)}</span>
 								</a>
 							</li>
 						{/each}
@@ -275,7 +276,7 @@
 			</div>
 		</div>
 
-		<nav class="cur-chs" aria-label="Chapters">
+		<nav class="cur-chs" aria-label={tr('Chapters')}>
 			<ol class="cur-nav">
 				{#each chapters as ch (ch.id)}
 					{@const total = ch.topic.papers.length}
@@ -303,18 +304,18 @@
 					</a>
 				{/if}
 			</div>
-			<h1>Research Papers</h1>
+			<h1>{tr('Research Papers')}</h1>
 			<dl class="cur-stats">
 				<div>
-					<dt>Chapters</dt>
+					<dt>{tr('Chapters')}</dt>
 					<dd>{topics.length}</dd>
 				</div>
 				<div>
-					<dt>Papers</dt>
+					<dt>{tr('Papers')}</dt>
 					<dd>{allPapers.length}</dd>
 				</div>
 				<div>
-					<dt>Implementations</dt>
+					<dt>{tr('Implementations')}</dt>
 					<dd>{exerciseCount}</dd>
 				</div>
 			</dl>
@@ -334,7 +335,7 @@
 						stroke-linecap="round"
 					/>
 				</svg>
-				<span class="sr-only">Search papers</span>
+				<span class="sr-only">{tr('Search papers')}</span>
 				<input
 					bind:this={searchEl}
 					bind:value={query}
@@ -365,12 +366,12 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					Filters
+					{tr('Filters')}
 					{#if filterCount > 0}<span class="fcount">{filterCount}</span>{/if}
 				</button>
 				<div class="dd-panel fpanel" id="cfPanel" hidden={!filterOpen}>
 					<div class="fsec">
-						<span class="flab">Status</span>
+						<span class="flab">{tr('Status')}</span>
 						<div class="fchips">
 							{#each [{ v: '', l: 'Any' }, { v: 'todo', l: 'Not started' }, { v: 'attempted', l: 'Attempted' }, { v: 'solved', l: 'Solved' }] as st (st.l)}
 								<button
@@ -385,7 +386,7 @@
 						</div>
 					</div>
 					<div class="fsec">
-						<span class="flab">Level</span>
+						<span class="flab">{tr('Level')}</span>
 						<div class="fchips">
 							{#each ['', 'Beginner', 'Intermediate', 'Advanced'] as lv (lv)}
 								<button
@@ -400,7 +401,7 @@
 						</div>
 					</div>
 					<div class="fsec">
-						<span class="flab">Kind</span>
+						<span class="flab">{tr('Kind')}</span>
 						<div class="fchips">
 							{#each [{ v: '', l: 'Any' }, { v: 'foundational', l: 'Foundational' }, { v: 'breakthrough', l: 'Breakthrough' }] as k (k.l)}
 								<button
@@ -415,7 +416,7 @@
 						</div>
 					</div>
 					<div class="ffoot">
-						<button type="button" class="btn-txt" onclick={reset}>Reset</button>
+						<button type="button" class="btn-txt" onclick={reset}>{tr('Reset')}</button>
 						<button type="button" class="btn btn-ink btn-sm" onclick={() => (filterOpen = false)}>
 							Show {noun(shown.size)}
 						</button>
@@ -426,8 +427,8 @@
 
 		{#if isFiltering && shown.size === 0}
 			<p class="cur-empty">
-				Nothing on this page matches.
-				<button type="button" class="btn-txt" onclick={reset}>Clear filters</button>
+				{tr('Nothing on this page matches.')}
+				<button type="button" class="btn-txt" onclick={reset}>{tr('Clear filters')}</button>
 			</p>
 		{/if}
 
@@ -453,7 +454,7 @@
 				{#each ch.subs as sub, si (sub.id)}
 					{@const subShown = sub.rows.filter((r) => shown.has(r.slug)).length}
 					<div class="cur-sub pp-sub" id={sub.id} hidden={isFiltering && subShown === 0}>
-						<h3><i>{ch.num}.{si + 1}</i><span>{sub.title}</span></h3>
+						<h3><i>{ch.num}.{si + 1}</i><span>{tr(sub.title)}</span></h3>
 						<ul class="cur-rows">
 							{#each sub.rows as paper (paper.slug)}
 								{@const st = status(paper)}
@@ -496,12 +497,12 @@
 	</article>
 
 	<aside class="rail cur-rail">
-		<nav class="toc" aria-label="In this chapter">
-			<h4 class="label">In this chapter</h4>
+		<nav class="toc" aria-label={tr('In this chapter')}>
+			<h4 class="label">{tr('In this chapter')}</h4>
 			{#if activeChapter}
 				<ol>
 					{#each activeChapter.subs as sub (sub.id)}
-						<li><a href="#{sub.id}" class:on={activeSub === sub.id}>{sub.title}</a></li>
+						<li><a href="#{sub.id}" class:on={activeSub === sub.id}>{tr(sub.title)}</a></li>
 					{/each}
 				</ol>
 			{/if}

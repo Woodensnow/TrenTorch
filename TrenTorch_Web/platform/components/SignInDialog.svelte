@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tr } from '$data/i18n/locale.svelte';
 	import * as Dialog from '$components/ui/dialog';
 	import AuthPanel from './AuthPanel.svelte';
 	import Logo from './Logo.svelte';
@@ -48,13 +49,13 @@
 		<Dialog.Title
 			class="text-center text-2xl leading-tight font-semibold tracking-tight text-balance"
 		>
-			{text.title}
+			{tr(text.title)}
 		</Dialog.Title>
 		<Dialog.Description class="mt-2 mb-7 text-center text-sm leading-relaxed text-pretty">
-			{text.description}
+			{tr(text.description)}
 		</Dialog.Description>
 		<AuthPanel />
-		<p class="mt-6 text-center text-xs text-muted-foreground">Free, no card needed.</p>
+		<p class="mt-6 text-center text-xs text-muted-foreground">{tr('Free, no card needed.')}</p>
 	</Dialog.Content>
 </Dialog.Root>
 

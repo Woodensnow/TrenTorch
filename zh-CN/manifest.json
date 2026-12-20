@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "TrenTorch 中文",
+  "version": "1.0.1",
+  "description": "点击扩展图标切换简体中文与原文。仅替换匹配的页面文案。",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "TrenTorch · 中文 / English"
+  },
+  "background": {
+    "service_worker": "switch.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://trentorch.com/*",
+        "https://www.trentorch.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "zh-CN.js",
+        "translate.js"
+      ],
+      "run_at": "document_start",
+      "include_globs": [
+        "https://trentorch.com/*",
+        "https://www.trentorch.com/*",
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*",
+        "http://localhost:4173/*",
+        "http://127.0.0.1:4173/*"
+      ]
+    }
+  ]
+}
